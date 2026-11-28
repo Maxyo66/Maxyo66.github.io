@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Scroll Letters</title>
+<meta name="description" content="Headings that break into dust, ink, fire or sand as you scroll and rebuild as new words. Ten scroll effects, drawn live at 60 fps. A motion showcase by Maxyo66.">
+<meta property="og:title" content="Scroll Letters">
+<meta property="og:description" content="Headings that break into dust, ink, fire or sand as you scroll and rebuild as new words. Ten scroll effects, drawn live at 60 fps. A motion showcase by Maxyo66.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://maxyo66.github.io/letters/">
+<meta property="og:image" content="https://maxyo66.github.io/letters/cover.jpg">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101216">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+</head>
+<body>
+<style>
+/* Layout: a normal reading page split into "forms". Each form pairs a source phrase with a destination phrase
+   (data-src / data-dst, optional data-style and data-render). A fixed WebGL layer carries dust between them; a page-level
+   layer of letter spans carries whole letters. Both steer around .ob cards. Crisp canvas copies show phrases at rest. */
+:root{
+  --bg:#f3f1ec; --fg:#1b1d22; --muted:#5f626a; --word:#1b1d22; --dust:#c2551f; --spark:#e8a33a; --line:#d9d5cc; --chip:#ffffffd9; --card:#e9e5dc;
+  --night:#0b0c0f; --night-fg:#f3ede2; --night-muted:#8f939c; --night-card:#16181d;
+  --display:"Anton","Impact","Arial Narrow",sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101216; --fg:#ebe7df; --muted:#9a9da6; --word:#ebe7df; --dust:#ff8a4c; --spark:#ffd27a; --line:#262a31; --chip:#1a1d23e6; --card:#181b21; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101216; --fg:#ebe7df; --muted:#9a9da6; --word:#ebe7df; --dust:#ff8a4c; --spark:#ffd27a; --line:#262a31; --chip:#1a1d23e6; --card:#181b21; color-scheme:dark}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:hidden}
+/* big words get their own layer: the browser paints each once and slides it while scrolling, instead of repainting
+   large glyph edges at a new sub-pixel offset every frame (which can look like vibrating at 125% or 150% scaling) */
+.word{will-change:transform}
+html.fx-off #gl,html.fx-off #letters,html.fx-off .ifx{display:none}
+#gl{position:absolute;left:0;top:0;pointer-events:none;z-index:5;will-change:transform}
+#letters{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:5}
+#letters span{position:absolute;left:0;top:0;color:var(--word);line-height:1;white-space:pre;text-align:center}
+.word{display:block;margin:0 auto;width:100%;max-width:1000px;font-family:var(--display);font-weight:400;line-height:1;text-align:center;overflow:hidden;white-space:nowrap;--ink:var(--word)}
+[data-src],[data-dst]{--ink:var(--fg)}
+.word,[data-src],[data-dst]{color:var(--ink)}
+@keyframes shine{0%{text-shadow:0 0 0 transparent}30%{text-shadow:0 0 18px var(--spark),0 0 3px var(--spark)}100%{text-shadow:0 0 0 transparent}}
+.shine{animation:shine .9s ease-out}
+span[data-src],span[data-dst]{white-space:nowrap;font-weight:600}
+
+.hero{min-height:70svh;display:flex;flex-direction:column;justify-content:center;gap:1rem;padding-block:4rem 2rem;max-width:720px;margin:0 auto}
+.back{align-self:flex-start;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);text-decoration:none;padding:10px 0;margin-bottom:.5rem}
+.back:hover,.back:focus-visible{color:var(--fg)}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,7vw,3.6rem);line-height:1.05;margin:0;text-wrap:balance}
+.hero p{margin:0;color:var(--muted);max-width:58ch}
+.hero ol{margin:.25rem 0 0;padding-left:1.4rem;color:var(--muted);display:grid;gap:.2rem}
+.hero ol b{color:var(--fg);font-weight:600}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hint{font-size:.9rem;color:var(--muted)}
+
+.form{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(26px,5vh,52px);padding-block:14vh}
+.form>.eyebrow{border-top:1px solid var(--line);padding-top:1rem}
+.form>.eyebrow b{color:var(--dust);font-weight:500}
+.form>.hint{margin:-1rem 0 0;max-width:56ch}
+.prose{font-size:1.08rem;max-width:60ch;margin:0}
+.ob{width:min(60%,400px);min-width:0;font-size:.93rem;background:var(--card);border-radius:12px;padding:14px 16px}
+.ob.r{align-self:flex-end}
+.ob .tag{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dust);margin-bottom:.3rem}
+.ob h3{font-family:var(--display);font-weight:400;font-size:1.45rem;letter-spacing:.01em;margin:0 0 .25rem;line-height:1.1}
+.ob p{margin:0;color:var(--muted)}
+/* a night band for the ember form, dark in both themes */
+.night{background:var(--night);color:var(--night-fg);margin-inline:calc(-1 * max(16px, env(safe-area-inset-left,0px)));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.night .form>.eyebrow{border-top-color:#ffffff1a;color:var(--night-muted)}
+.night .hint,.night .ob p{color:var(--night-muted)}
+.night .ob{background:var(--night-card)}
+.night .word{--ink:var(--night-fg)}
+.night [data-fire]{--ink:#ff8a1f;background:linear-gradient(180deg,#fff3b0 18%,#ffc23a 38%,#ff7a12 62%,#e8320a 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.night [data-dst="em"]{--ink:#ffc98f}
+/* a vivid band for neon and prism: near-black so light can glow */
+.vivid{background:#07060d}
+.vivid [data-src="ne"]{--ink:#ff6ae4;color:#ffe0f8;text-shadow:0 0 4px #ff2bd6,0 0 16px #ff2bd6,0 0 38px #ff2bd680}
+.vivid [data-dst="ne"]{--ink:#5af2ff;color:#dcfdff;text-shadow:0 0 4px #18e0ff,0 0 16px #18e0ff,0 0 38px #18e0ff80}
+.pz{background:linear-gradient(90deg,hsl(0 100% 62%),hsl(60 100% 62%) 20%,hsl(120 100% 62%) 40%,hsl(180 100% 62%) 60%,hsl(240 100% 62%) 80%,hsl(300 100% 62%));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes flick{0%{opacity:.15}8%{opacity:1}16%{opacity:.3}26%{opacity:1}38%{opacity:.55}46%,100%{opacity:1}}
+.flick{animation:flick .7s steps(1,end)}
+/* a manga-paper band for the anime form, light in both themes */
+.manga{background:#fbf8ef;color:#141414;margin-inline:calc(-1 * max(16px, env(safe-area-inset-left,0px)));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.manga .form>.eyebrow{border-top-color:#14141426;color:#55565c}
+.manga .form>.eyebrow b{color:#e0186c}
+.manga .hint,.manga .ob p{color:#55565c}
+.manga .ob{position:relative;z-index:2;background:#fff;border:2px solid #141414;border-radius:4px;box-shadow:4px 4px 0 #141414}
+.manga .ob .tag{color:#e0186c}
+.manga .ob h3{color:#141414}
+.manga [data-src="an"]{--ink:#141414;text-shadow:4px 4px 0 #19c3ff}
+.manga [data-dst="an"]{--ink:#ffd000;-webkit-text-stroke:2px #141414;text-shadow:5px 5px 0 #ff2e88}
+.landing{position:relative}
+.landing .word{position:relative;z-index:1}
+.impact{position:absolute;left:50%;top:50%;width:min(120vw,860px);aspect-ratio:1;margin:calc(min(120vw,860px) / -2) 0 0 calc(min(120vw,860px) / -2);pointer-events:none;z-index:0;visibility:hidden}
+.impact i{position:absolute;inset:0;opacity:0}
+.impact .flash{background:radial-gradient(closest-side,#fff3a0 0,#ffe14dd9 22%,#ffe14d00 58%)}
+.impact .lines{background:repeating-conic-gradient(#141414 0 1.1deg,#0000 1.1deg 5.3deg,#141414 5.3deg 5.9deg,#0000 5.9deg 11deg);
+  -webkit-mask:radial-gradient(closest-side,#0000 34%,#000 50%,#000 78%,#0000 100%);mask:radial-gradient(closest-side,#0000 34%,#000 50%,#000 78%,#0000 100%)}
+.impact .tone{background:radial-gradient(#ff2e88 1.7px,#0000 2.2px) 0 0/9px 9px;
+  -webkit-mask:radial-gradient(closest-side,#000 18%,#0000 58%);mask:radial-gradient(closest-side,#000 18%,#0000 58%)}
+/* impact frame: a few hard-cut frames over the whole screen (black and red, then inverted, then black again),
+   then the page cuts back in with the burst lines. Only opacity changes, in steps, so it costs almost nothing. */
+.ifx{position:fixed;inset:0;z-index:8;pointer-events:none;visibility:hidden}
+.ifx>div{position:absolute;inset:0;opacity:0;overflow:hidden}
+.ifx .k{background:#060506}
+.ifx .w{background:#f6f2e8}
+.ifx svg{position:absolute;inset:0;width:100%;height:100%}
+.ifx b{position:absolute;font-family:var(--display);font-weight:400;text-align:center;white-space:nowrap}
+.ifx .k b{color:#fff;text-shadow:5px 4px 0 #ff1630,-3px -2px 0 #7a0010}
+.ifx .w b{color:#060506;text-shadow:5px 4px 0 #ff1630}
+.ifx.go{visibility:visible}
+.ifx.go .k{animation:ifk .24s steps(1,end)}
+.ifx.go .w{animation:ifw .24s steps(1,end)}
+@keyframes ifk{0%{opacity:1}33.3%{opacity:0}66.6%{opacity:1}100%{opacity:1}}
+@keyframes ifw{0%{opacity:0}33.3%{opacity:1}66.6%{opacity:0}100%{opacity:0}}
+.impact.hit{visibility:visible}
+.impact.hit .flash{animation:ifl .45s ease-out}
+.impact.hit .lines{animation:ili .55s cubic-bezier(.15,.7,.3,1)}
+.impact.hit .tone{animation:ito .7s ease-out}
+@keyframes ifl{0%{opacity:0;transform:scale(.35)}14%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+@keyframes ili{0%{opacity:1;transform:scale(.5)}60%{opacity:.9}100%{opacity:0;transform:scale(1.2) rotate(3deg)}}
+@keyframes ito{0%{opacity:0;transform:scale(.6)}25%{opacity:.85}100%{opacity:0;transform:scale(1.05)}}
+.after{max-width:720px;margin:0 auto;min-height:100svh;padding-block:10vh 30vh;display:flex;flex-direction:column;gap:.75rem}
+.after h2{font-family:var(--display);font-weight:400;font-size:1.8rem;margin:0}
+.after p{margin:0;color:var(--muted);max-width:56ch}
+.after .cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--fg);color:var(--fg);text-decoration:none;font-family:var(--mono);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
+.after .cta:hover,.after .cta:focus-visible{background:var(--fg);color:var(--bg)}
+
+/* controls */
+.bar{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:var(--chip);border:1px solid var(--line);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 24px #0000001f;font-size:.85rem;max-width:calc(100vw - 32px)}
+.seg{display:flex}
+.bar button{font:inherit;font-weight:600;border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.bar button:focus-visible,.panel input:focus-visible,.panel button:focus-visible{outline:2px solid var(--dust);outline-offset:2px}
+.fps{font-family:var(--mono);font-size:.75rem;color:var(--muted);min-width:5.2em;text-align:center;font-variant-numeric:tabular-nums}
+.fps.ok{color:#2f9e5b}.fps.warn{color:#d18a12}.fps.bad{color:#d0433a}
+.panel{position:fixed;z-index:11;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));width:min(370px,calc(100vw - 32px));
+  max-height:calc(100svh - 110px);overflow:auto;
+  background:var(--chip);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.panel[hidden]{display:none}
+.grp{display:grid;gap:6px}
+.lbl{font-size:.72rem;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.seg2{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.seg2 button{flex:1;font:inherit;font-size:.85rem;font-weight:600;border:0;border-radius:7px;padding:7px 8px;background:transparent;color:var(--muted);cursor:pointer}
+.seg2 button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.seg2 button:focus-visible,.sw:focus-visible{outline:2px solid var(--dust);outline-offset:2px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;font:inherit;font-size:.9rem;text-align:left;color:var(--fg);background:transparent;border:0;padding:4px 0;cursor:pointer}
+.sw small{display:block;color:var(--muted);font-size:.78rem}
+.sw .knob{flex:none;width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.sw .knob::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--bg);transition:transform .2s}
+.sw[aria-checked="true"] .knob{background:var(--dust)}
+.sw[aria-checked="true"] .knob::after{transform:translateX(16px)}
+.panel .note{margin:0;font-size:.8rem;color:var(--muted)}
+.panel label{font-size:.72rem;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:grid;gap:4px}
+.panel input{font:inherit;font-size:1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);text-transform:uppercase}
+.panel .row{display:flex;gap:8px;flex-wrap:wrap}
+.panel .row button{flex:1;font:inherit;font-weight:600;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.panel .row button.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets button{font:inherit;font-size:.78rem;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+@media (prefers-reduced-motion: reduce){.sw .knob,.sw .knob::after{transition:none}}
+</style>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="letters" aria-hidden="true"></div>
+
+<header class="hero">
+  <a class="back" href="/">← Max’s portfolio</a>
+  <div class="eyebrow">Motion showcase · Scroll effects</div>
+  <h1>Scroll Letters</h1>
+  <p>Ten ways for words to come apart and rebuild as you scroll. Each one starts when you scroll into it, and the pieces steer around the cards in their way. While dust is in the air, move your mouse or drag a finger through it.</p>
+  <ol>
+    <li><b>Heading to heading.</b> A title breaks up and rebuilds below.</li>
+    <li><b>Paragraph relay.</b> The end of one paragraph unspools like a thread into the start of the next.</li>
+    <li><b>Pull quote.</b> A phrase bursts open like a bloom and gathers into a headline.</li>
+    <li><b>Ink.</b> The word is swept up in brush strokes and painted back down as the next word.</li>
+    <li><b>Ember.</b> The word catches fire and the embers drift down into the next one.</li>
+    <li><b>Sand.</b> The word crumbles from the bottom and pours down into the next one.</li>
+    <li><b>Scramble.</b> Letters cycle through characters before they lock in.</li>
+    <li><b>Neon circuit.</b> Light runs along right-angle traces like a circuit board, then flickers on.</li>
+    <li><b>Prism.</b> The word spins into a rainbow vortex and unwinds into the next one.</li>
+    <li><b>Impact.</b> An anime-style power-up, a dash on speed lines and an impact frame on landing.</li>
+  </ol>
+  <p class="hint">Forms 1 to 3 follow the Dust / Letters switch. Options has timing, glow, sound and a reduced-motion preview.</p>
+</header>
+
+<section class="form" aria-label="Form 1, heading to heading">
+  <div class="eyebrow"><b>Form 1</b> · Heading to heading</div>
+  <h2 class="word" id="wTop" data-src="h" data-at="0.3" data-dur="3.6">MAXDEPTH</h2>
+  <div class="ob"><div class="tag">No. 005</div><h3>The Living World</h3><p>A fantasy MMO in Unreal Engine 5, built for a small group of friends. Skills are found, not picked from a menu.</p></div>
+  <div class="ob r"><div class="tag">Zine</div><h3>Maximum Bandwidth</h3><p>A 90s web-design magazine you can flip through, tear pages out of and read with 3D glasses.</p></div>
+  <div class="ob"><div class="tag">Scene</div><h3>The painted forest</h3><p>An endless forest road painted stroke by stroke, with seasons that repaint as you drive.</p></div>
+  <h2 class="word" id="wBot" data-dst="h" data-at="0.7">SAY HELLO</h2>
+</section>
+
+<section class="form" aria-label="Form 2, paragraph relay">
+  <div class="eyebrow"><b>Form 2</b> · Paragraph relay</div>
+  <p class="prose">I started making games because I wanted places to wander around in. Most of what I build still starts that way, with <span data-src="p1" data-style="thread" data-dur="2.8">a road into the woods</span>.</p>
+  <div class="ob r"><div class="tag">Note</div><p>Each handoff runs while its two paragraphs are on screen, so it can't be missed or skipped past.</p></div>
+  <p class="prose"><span data-dst="p1">A road into the woods</span> turned into the painted forest, an endless drive where every tree is laid down stroke by stroke. Building it taught me <span data-src="p2" data-style="thread" data-at="0.5" data-dur="2.8">to keep things moving</span>.</p>
+  <div class="ob"><div class="tag">Next</div><p>This one swaps to different words on the way down.</p></div>
+  <p class="prose"><span data-dst="p2">Motion first</span> is still the rule for the web work. The zine flips and tears, and this page takes its own sentences apart.</p>
+</section>
+
+<section class="form" aria-label="Form 3, pull quote">
+  <div class="eyebrow"><b>Form 3</b> · Pull quote</div>
+  <p class="prose">People ask how long the forest took. Honestly, most of my projects come together <span data-src="q" data-style="bloom" data-at="0.55" data-dur="3.2">slowly, then all at once</span>. Weeks of small tests, then a weekend where it suddenly looks right.</p>
+  <div class="ob"><div class="tag">Process</div><p>Small tests first, polish last.</p></div>
+  <h2 class="word" data-dst="q" data-at="0.45">SLOWLY, THEN ALL AT ONCE</h2>
+</section>
+
+<section class="form" aria-label="Form 4, ink">
+  <div class="eyebrow"><b>Form 4</b> · Ink</div>
+  <p class="hint">Wet ink lifts off the word in eight curved brush strokes, one after another, and each stroke paints part of the next word.</p>
+  <h2 class="word" data-src="ink" data-style="ink" data-render="dust" data-at="0.3" data-dur="4">PAINTED</h2>
+  <div class="ob r"><div class="tag">Brushwork</div><p>Every grain belongs to one stroke. Strokes gather into a narrow ribbon, sweep across, and spread back into the letters.</p></div>
+  <h2 class="word" data-dst="ink" data-at="0.7">BY HAND</h2>
+</section>
+
+<div class="night">
+<section class="form" aria-label="Form 5, ember">
+  <div class="eyebrow"><b>Form 5</b> · Ember</div>
+  <p class="hint">The word catches from the bottom up. Embers flicker from deep red to yellow, ride the heat upward, then cool and drift down into the next word.</p>
+  <h2 class="word" data-src="em" data-fire data-style="ember" data-render="dust" data-at="0.3" data-dur="3.6">IGNITE</h2>
+  <div class="ob"><div class="tag">Heat</div><p>Glowing light only reads against dark, so this one gets its own night section in both themes.</p></div>
+  <h2 class="word" data-dst="em" data-at="0.7">AFTERGLOW</h2>
+</section>
+</div>
+
+<section class="form" aria-label="Form 6, sand">
+  <div class="eyebrow"><b>Form 6</b> · Sand</div>
+  <p class="hint">The word crumbles from the bottom up like dry sand, pours past the card and settles into the next word with a small bounce.</p>
+  <h2 class="word" data-src="sd" data-style="sand" data-render="dust" data-at="0.3" data-dur="3.2">CRUMBLE</h2>
+  <div class="ob r"><div class="tag">Gravity</div><p>Grains speed up as they fall instead of floating, so this one feels heavy.</p></div>
+  <h2 class="word" data-dst="sd" data-at="0.7">SETTLE</h2>
+</section>
+
+<section class="form" aria-label="Form 7, scramble">
+  <div class="eyebrow"><b>Form 7</b> · Scramble</div>
+  <p class="hint">Whole letters fly, then flick through random characters like a split-flap board before they settle.</p>
+  <h2 class="word" data-src="sc" data-style="scramble" data-render="letters" data-at="0.3" data-dur="3.4">SIGNAL LOST</h2>
+  <div class="ob"><div class="tag">Board</div><p>Letters that exist in both words keep their glyph until the final flick.</p></div>
+  <h2 class="word" data-dst="sc" data-at="0.7">SIGNAL FOUND</h2>
+</section>
+
+<div class="night vivid">
+<section class="form" aria-label="Form 8, neon circuit">
+  <div class="eyebrow"><b>Form 8</b> · Neon circuit</div>
+  <p class="hint">Sparks drop onto glowing traces, run along them at right angles and drop into place. The new sign flickers on when it lands.</p>
+  <h2 class="word" data-src="ne" data-style="neon" data-render="dust" data-at="0.3" data-dur="3.4">LIGHTS ON</h2>
+  <div class="ob r"><div class="tag">Traces</div><p>The traces pick open rows between the cards, so the light never runs through text.</p></div>
+  <h2 class="word" data-dst="ne" data-at="0.7">AFTER DARK</h2>
+</section>
+<section class="form" aria-label="Form 9, prism">
+  <div class="eyebrow"><b>Form 9</b> · Prism</div>
+  <p class="hint">The word gathers into a spinning rainbow vortex, drifts down and unwinds into the next word. Every grain keeps its own color.</p>
+  <h2 class="word" data-src="pr" data-style="prism" data-render="dust" data-at="0.3" data-dur="3.6"><span class="pz">COLOR</span></h2>
+  <div class="ob"><div class="tag">Spin</div><p>Grains turn once or twice on the way down, so the spiral has arms and still lands upright.</p></div>
+  <h2 class="word" data-dst="pr" data-at="0.7"><span class="pz">FULL SPECTRUM</span></h2>
+</section>
+</div>
+
+<div class="manga">
+<section class="form" aria-label="Form 10, anime impact">
+  <div class="eyebrow"><b>Form 10</b> · Impact</div>
+  <p class="hint">An anime-style move. The word powers up in bright colors, winds back and dashes down on speed lines. When it hits, the screen cuts to a few hard impact frames: black with red lightning, inverted, black again, then back to the page with burst lines.</p>
+  <h2 class="word" data-src="an" data-style="anime" data-render="dust" data-at="0.3" data-dur="2.6">POWER UP</h2>
+  <div class="ob r"><div class="tag">Impact frame</div><p>Each impact frame is a still image shown for about one frame. Only opacity switches, so it costs almost nothing.</p></div>
+  <div class="landing"><div class="impact" aria-hidden="true"><i class="flash"></i><i class="lines"></i><i class="tone"></i></div><h2 class="word" data-dst="an" data-at="0.7">MAX POWER</h2></div>
+</section>
+</div>
+
+<div class="ifx" id="ifx" aria-hidden="true"><div class="k"><svg></svg><b></b></div><div class="w"><svg></svg><b></b></div></div>
+
+<section class="after">
+  <h2>Want one of these on your site?</h2>
+  <p>Any of these can go on your own headings, with your words, colors and fonts. They run at 60 fps on phones too, and they fade in simply for anyone who has reduced motion turned on.</p>
+  <p><a class="cta" href="/#hire">Get one like this →</a></p>
+  <p class="hint">Scroll back up to send the words home again.</p>
+</section>
+
+<div class="panel" id="panel" hidden>
+  <div class="grp" role="group" aria-labelledby="tLbl">
+    <span class="lbl" id="tLbl">Timing</span>
+    <div class="seg2"><button type="button" id="tAuto" aria-pressed="true">Plays on its own</button><button type="button" id="tScroll" aria-pressed="false">Follows scroll</button></div>
+    <p class="note" id="tNote">Starts when you scroll past it, then finishes at its own pace.</p>
+  </div>
+  <div class="grp">
+    <span class="lbl">Extras</span>
+    <button type="button" class="sw" id="oGlow" role="switch" aria-checked="true"><span>Glow and trails<small>Dust glows and leaves short streaks.</small></span><span class="knob"></span></button>
+    <button type="button" class="sw" id="oShimmer" role="switch" aria-checked="true"><span>Landing effects<small>A glow, neon flicker or impact frame when a word lands.</small></span><span class="knob"></span></button>
+    <button type="button" class="sw" id="oSound" role="switch" aria-checked="false"><span>Whoosh sound<small>Soft air that follows the speed of the flight.</small></span><span class="knob"></span></button>
+    <button type="button" class="sw" id="oCalm" role="switch" aria-checked="false"><span>Reduced-motion preview<small>Nothing flies. The next word fades in where it belongs.</small></span><span class="knob"></span></button>
+  </div>
+  <div class="grp">
+    <span class="lbl">Words for Form 1</span>
+    <label for="inTop">Top word<input id="inTop" maxlength="16" autocomplete="off" value="MAXDEPTH"></label>
+    <label for="inBot">Bottom word<input id="inBot" maxlength="16" autocomplete="off" value="SAY HELLO"></label>
+    <div class="presets" id="presets">
+      <button type="button" data-a="MAXDEPTH" data-b="SAY HELLO">MAXDEPTH → SAY HELLO</button>
+      <button type="button" data-a="CREATIVE" data-b="REACTIVE">CREATIVE → REACTIVE</button>
+      <button type="button" data-a="DESIGN" data-b="SIGNED">DESIGN → SIGNED</button>
+      <button type="button" data-a="HELLO" data-b="GOODBYE">HELLO → GOODBYE</button>
+    </div>
+  </div>
+  <div class="row"><button type="button" id="cancel">Close</button><button type="button" class="primary" id="apply">Apply words</button></div>
+</div>
+
+<nav class="bar" aria-label="Effect controls">
+  <div class="seg" role="group" aria-label="Effect for forms 1 to 3">
+    <button type="button" id="mDust" aria-pressed="true">Dust</button>
+    <button type="button" id="mLetters" aria-pressed="false">Letters</button>
+  </div>
+  <span class="fps" id="fps" title="Frames per second while animating">— fps</span>
+  <button type="button" id="wordsBtn" aria-expanded="false" aria-controls="panel">Options</button>
+</nav>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const canvas = $('gl'), lettersLayer = $('letters');
+const wTop = $('wTop'), wBot = $('wBot');
+const sysReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MAXT = 12, MAXOB = 14;
+const STYLES = { dust: 0, ink: 1, ember: 2, sand: 3, scramble: 4, neon: 5, prism: 6, anime: 7, thread: 8, bloom: 9 };
+const opt = { mode: 'dust', timing: 'auto', glow: true, shimmer: true, sound: false, calm: false, off: false };
+try { const o = JSON.parse(localStorage.getItem('fl-opts') || '{}'); Object.assign(opt, o); opt.sound = false; opt.off = false; } catch (e) {}
+const save = () => { try { localStorage.setItem('fl-opts', JSON.stringify(opt)); } catch (e) {} };
+const calm = () => sysReduce || opt.calm;
+
+/* ---------- helpers ---------- */
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const mix = (a, b, t) => a + (b - a) * t;
+const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const hexToRgb = h => { h = (h || '#888').trim().replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h.slice(0, 6), 16) || 0; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const mctx = document.createElement('canvas').getContext('2d');
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- layout of one phrase, in page coordinates ---------- */
+function fontOf(el) {
+  const cs = getComputedStyle(el);
+  return { style: cs.fontStyle, weight: cs.fontWeight, family: cs.fontFamily, ink: cs.getPropertyValue('--ink').trim() };
+}
+const fstr = (F, size) => `${F.style} ${F.weight} ${size}px ${F.family}`;
+function fitWord(el) {
+  const F = fontOf(el);
+  const maxSize = Math.min(150, innerWidth * 0.2);
+  mctx.font = fstr(F, 100);
+  const w100 = Math.max(1, mctx.measureText(el.textContent).width);
+  const size = Math.min(maxSize, (el.clientWidth * 0.94) / w100 * 100);
+  el.style.fontSize = size + 'px';
+  el.style.height = Math.ceil(size * 1.2) + 'px';
+  el.style.lineHeight = Math.ceil(size * 1.2) + 'px';
+}
+function layout(el) {
+  const F = fontOf(el);
+  const text = el.textContent;
+  const r = el.getBoundingClientRect();
+  const size = parseFloat(getComputedStyle(el).fontSize);
+  mctx.font = fstr(F, size);
+  const m = mctx.measureText(text), total = m.width;
+  const capH = mctx.measureText('H').actualBoundingBoxAscent;
+  // read the real text position so the moving copy starts and ends exactly on top of the page text
+  const probe = document.createElement('span');
+  probe.style.cssText = 'display:inline-block;width:0;height:0;padding:0;margin:0;border:0;vertical-align:baseline';
+  el.insertBefore(probe, el.firstChild);
+  const baseline = probe.getBoundingClientRect().top + scrollY;
+  probe.remove();
+  const rg = document.createRange(); rg.selectNodeContents(el);
+  const rr = rg.getBoundingClientRect();
+  const midY = baseline - capH / 2;
+  const left = rr.left + scrollX + (rr.width - total) / 2;
+  const glyphs = [];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === ' ') continue;
+    const x0 = mctx.measureText(text.slice(0, i)).width, cw = mctx.measureText(ch).width;
+    glyphs.push({ ch, cx: left + x0 + cw / 2 });
+  }
+  const hb = (el.querySelector('.pz') || el).getBoundingClientRect();
+  return { el, F, text, size, total, left, baseline, midY, capH, glyphs, ink: F.ink, rx: hb.left + scrollX, rw: Math.max(1, hb.width) };
+}
+function box(L) {
+  const pad = Math.ceil(L.size * 0.25);
+  const cw = Math.ceil(L.total + pad * 2), ch = Math.ceil(L.size * 1.7);
+  // snap the box to whole device pixels so the resting copy never sits between pixels (that shimmers while scrolling)
+  const D = devicePixelRatio || 1;
+  return { pad, cw, ch, ox: Math.round((L.left - pad) * D) / D, oy: Math.round((L.midY - ch / 2) * D) / D };
+}
+/* sample filled pixels as page coordinates (rendered at 2x so small body text still gives enough dust) */
+function sample(L, target) {
+  const k = 2, B = box(L);
+  const oc = document.createElement('canvas'); oc.width = B.cw * k; oc.height = B.ch * k;
+  const c = oc.getContext('2d', { willReadFrequently: true });
+  c.scale(k, k); c.font = fstr(L.F, L.size); c.fillStyle = '#000';
+  c.fillText(L.text, B.pad, L.baseline - B.oy);
+  const W = B.cw * k, data = c.getImageData(0, 0, W, B.ch * k).data;
+  let filled = 0; for (let i = 3; i < data.length; i += 4) if (data[i] > 110) filled++;
+  const step = Math.max(0.5, Math.sqrt(filled / (k * k) / target));
+  const pts = [];
+  for (let y = step / 2; y < B.ch; y += step) for (let x = step / 2; x < B.cw; x += step)
+    if (data[(((y * k) | 0) * W + ((x * k) | 0)) * 4 + 3] > 110) pts.push([B.ox + x, B.oy + y]);
+  return { pts, step };
+}
+
+/* ---------- obstacles: cards the pieces slide around ---------- */
+let OB = [];
+function measureObstacles() {
+  const pageR = document.documentElement.clientWidth;
+  OB = [...document.querySelectorAll('.ob')].slice(0, MAXOB).map(el => {
+    const r = el.getBoundingClientRect();
+    const x0 = r.left + scrollX - 8, x1 = r.right + scrollX + 8, y0 = r.top + scrollY - 6, y1 = r.bottom + scrollY + 6;
+    // room on each side of the card; a side narrower than ~40px is closed and everything goes the other way
+    const gapL = x0, gapR = pageR - x1;
+    const spL = gapL >= 40 ? clamp(gapL * 0.7, 16, 170) : 0, spR = gapR >= 40 || gapL < 40 ? clamp(gapR * 0.7, 16, 170) : 0;
+    return { x0, y0, x1, y1, spL, spR, cx: (x0 + x1) / 2 };
+  });
+}
+/* JS twin of the shader's dodge, used by letters mode */
+/* each piece picks a side from the middle of its own path (plus a little randomness), so the stream splits around
+   the card the way it naturally would instead of all bending the same way */
+const goesRight = (o, mid, jn) => o.spR > 0 && (o.spL <= 0 || mid + (jn - 0.5) * (o.x1 - o.x0) * 0.5 > o.cx);
+function dodge(x, y, j, extra, s, mid) {
+  const k = smooth(0, 0.35, s);
+  if (k <= 0) return x;
+  for (const o of OB) {
+    const wy = smooth(o.y0 - 46, o.y0, y) * (1 - smooth(o.y1, o.y1 + 46, y)) * k;
+    if (wy <= 0) continue;
+    const r = goesRight(o, mid, j / 0.8);
+    const off = extra + 6 + j * (r ? o.spR : o.spL);
+    x = mix(x, r ? Math.max(x, o.x1 + off) : Math.min(x, o.x0 - off), wy);
+  }
+  return x;
+}
+
+/* ---------- pointer wind ---------- */
+const ptr = { cx: -1e5, cy: -1e5, str: 0, last: 0 };
+// stored in page coordinates at the moment of the event, so scrolling never drags the wind through the dust
+let lastCX = -1, lastCY = -1;
+const onPtr = (x, y) => {
+  if (x === lastCX && y === lastCY) return; // browsers send pointer moves with an unchanged position while scrolling
+  lastCX = x; lastCY = y;
+  ptr.cx = x + scrollX; ptr.cy = y + scrollY; ptr.last = performance.now(); kick();
+};
+addEventListener('pointermove', e => onPtr(e.clientX, e.clientY), { passive: true });
+addEventListener('touchstart', e => { const t = e.touches[0]; if (t) onPtr(t.clientX, t.clientY); }, { passive: true });
+addEventListener('touchmove', e => { const t = e.touches[0]; if (t) onPtr(t.clientX, t.clientY); }, { passive: true });
+
+/* ---------- WebGL dust ---------- */
+const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
+let prog, buf, count = 0, U = {};
+const VS = `
+attribute vec2 a_s; attribute vec2 a_e; attribute vec4 a_r; attribute vec2 a_z; attribute float a_k; attribute vec2 a_h;
+// per transition: st = (progress, source hidden, destination hidden, speed); ca.w = style; cen = source and destination centers
+uniform vec4 u_st[${MAXT}]; uniform vec4 u_ca[${MAXT}]; uniform vec4 u_cb[${MAXT}]; uniform vec4 u_cen[${MAXT}];
+uniform vec4 u_ob[${MAXOB}]; uniform vec4 u_os[${MAXOB}];
+uniform float u_t, u_scroll, u_dur, u_dpr, u_amp, u_pass, u_glow; uniform vec2 u_view; uniform vec3 u_ptr;
+varying float v_s; varying float v_j; varying float v_a; varying vec3 v_c; varying float v_sty; varying vec2 v_f; varying vec3 v_d;
+const float PI = 3.14159265;
+void main(){
+  int k = int(a_k + 0.5);
+  vec4 st = u_st[k];
+  float sty = u_ca[k].w;
+  int id = int(sty + 0.5);
+  bool ink = id == 1, ember = id == 2, sand = id == 3, neon = id == 5, prism = id == 6, anime = id == 7, thread = id == 8, bloom = id == 9;
+  bool streak = anime && a_r.w > 0.6;
+  // which pass draws this particle: 0 = ink (normal blend), 1 = everything else, 2+ = trail ghosts
+  float trail = u_pass > 1.5 ? u_pass - 1.0 : 0.0;
+  bool mine = u_pass > 0.5;
+  if (streak && trail > 0.0) mine = false;
+  v_s = 0.0; v_j = a_r.w; v_sty = sty; v_f = vec2(0.0); v_d = vec3(0.0); v_c = vec3(0.0); v_a = 0.0;
+  if (!mine) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 1.0; return; } // off screen: not rasterized at all
+  float lag = trail * st.w * (ember ? 0.12 : (neon ? 0.11 : (anime ? 0.05 : (ink ? 0.1 : 0.06))));
+  float t = clamp((st.x - lag - a_r.x) / u_dur, 0.0, 1.0);
+  float e = t < 0.5 ? 4.0*t*t*t : 1.0 - pow(-2.0*t + 2.0, 3.0) * 0.5;
+  float s = sin(t * PI);
+  vec2 p = mix(a_s, a_e, e);
+  vec2 dir = vec2(0.0); float dash = 0.0, charge = 0.0;
+  // ink strokes: which of eight strokes this grain belongs to, and that stroke's own random shape
+  float sk = a_h.y; // set per grain from where it sits across the word, so a stroke gathers neighbouring grains
+  float h1 = fract(sin(sk * 12.9898) * 43758.5453), h2 = fract(sin(sk * 78.233) * 12543.123);
+  if (sand) {
+    // gravity: speeds up as it falls, then a small bounce on landing
+    float ey = t < 0.86 ? pow(t / 0.86, 2.0) : 1.0 - 0.045 * sin((t - 0.86) / 0.14 * PI);
+    p = vec2(mix(a_s.x, a_e.x, e), mix(a_s.y, a_e.y, ey));
+  } else if (neon) {
+    // circuit trace: drop to an open row (a_h.x), run sideways along it, then drop into place
+    float t1 = smoothstep(0.0, 0.34, t), t2 = smoothstep(0.30, 0.70, t), t3 = smoothstep(0.66, 1.0, t);
+    // each row carries four parallel traces, so the run reads as thin lines instead of one bar
+    float row = a_h.x + (floor(fract(a_r.z * 5.3) * 4.0) - 1.5) * 7.0;
+    p = vec2(mix(a_s.x, a_e.x, t2), t < 0.5 ? mix(a_s.y, row, t1) : mix(row, a_e.y, t3));
+  } else if (prism) {
+    // vortex: squeeze toward the moving center and spin one or two whole turns, so it lands upright
+    vec4 cc = u_cen[k];
+    vec2 c = mix(cc.xy, cc.zw, e);
+    vec2 off = mix(a_s - cc.xy, a_e - cc.zw, e) * (1.0 - 0.8 * s);
+    off.y *= 1.0 + 1.4 * s;
+    float th = 6.2831853 * (1.0 + floor(a_r.w * 2.0)) * e;
+    float cs = cos(th), sn = sin(th);
+    p = c + vec2(off.x * cs - off.y * sn, off.x * sn + off.y * cs);
+  } else if (anime) {
+    // wind back, then a burst that slams in with a small overshoot
+    dir = normalize(a_e - a_s + vec2(0.0, 0.001));
+    float back = smoothstep(0.0, 0.18, t) * (1.0 - smoothstep(0.18, 0.3, t));
+    float tt = clamp((t - 0.2) / 0.8, 0.0, 1.0);
+    float eq = 1.0 - pow(1.0 - tt, 3.0) + 0.05 * sin(smoothstep(0.72, 1.0, tt) * PI);
+    p = mix(a_s, a_e, eq) - dir * back * (14.0 + 18.0 * a_r.w);
+    e = clamp(eq, 0.0, 1.0);
+    dash = pow(1.0 - tt, 1.5) * smoothstep(0.0, 0.04, tt);
+    charge = t <= 0.0 ? smoothstep(0.0, max(a_r.x, 0.01), st.x) : 1.0 - smoothstep(0.0, 0.2, t);
+  } else if (thread) {
+    // one thread: grains leave one after another and all follow the same winding line
+    vec2 dv = a_e - a_s; float L = length(dv) + 0.001;
+    p += vec2(-dv.y, dv.x) / L * sin(e * PI * 2.0 + 0.6) * s * min(30.0 + 0.12 * L, 90.0);
+  } else if (bloom) {
+    // bloom: burst outward from the phrase with a slight twist, then gather into the headline
+    vec4 cc = u_cen[k];
+    vec2 rd = mix(a_s - cc.xy, a_e - cc.zw, e); rd = rd / (length(rd) + 1.0);
+    float tw = (a_r.z - 3.14159) * 0.22 * s;
+    rd = vec2(rd.x * cos(tw) - rd.y * sin(tw), rd.x * sin(tw) + rd.y * cos(tw));
+    p += rd * pow(s, 0.6) * (40.0 + 150.0 * a_r.w);
+  } else if (ink) {
+    // brushwork: each grain belongs to one of ten strokes; a stroke gathers to a narrow ribbon around a shared curved
+    // spine, sweeps across, and spreads back out into the letters, like a loaded brush laying down ink
+    vec4 cc = u_cen[k];
+    // each stroke starts and ends over its own slice of the words (widths packed in u_cb.w)
+    float wA = floor(u_cb[k].w), wB = fract(u_cb[k].w) * 4096.0, sl = (sk + 0.5) / 8.0 - 0.5;
+    vec2 c0 = cc.xy + vec2(sl * wA * 0.9, 0.0), c1 = cc.zw + vec2(sl * wB * 0.9, 0.0);
+    vec2 dv = c1 - c0; float L = length(dv) + 0.001; vec2 n = vec2(-dv.y, dv.x) / L;
+    float bend = (h1 - 0.5) * 2.0 * min(60.0 + 0.35 * L, 260.0);
+    vec2 spine = mix(c0, c1, e) + n * bend * sin(e * PI * (1.0 + floor(h2 * 2.0)) + h2);
+    // the ribbon: grains sit across the stroke by their own offset; it is widest in the middle of the flight
+    // a_h.x = where the grain sits along its stroke (0 head, 1 tail): thick in the middle, tapered at both ends
+    float taper = sqrt(sin(PI * clamp(a_h.x, 0.0, 1.0)));
+    vec2 across = n * (fract(a_r.w * 5.13) - 0.5) * (4.0 + 38.0 * taper);
+    float gather = smoothstep(0.0, 0.22, s);
+    p = mix(p, spine + across, gather);
+  } else if (id == 0) {
+    // plain dust: every grain gets its own bend and its own pace, so no two take the same path
+    float pace = fract(a_r.z * 1.93);
+    e = mix(e, 1.0 - (1.0 - t) * (1.0 - t), pace * 0.7);
+    p = mix(a_s, a_e, e);
+    vec2 dv = a_e - a_s; float L = length(dv) + 0.001;
+    p += vec2(-dv.y, dv.x) / L * sin(e * PI) * (fract(a_r.z * 2.71) - 0.5) * 2.0 * min(30.0 + 0.25 * L, 170.0);
+  }
+  // side motion and swelling follow the eased travel, so nothing tilts, drifts or swells in place before a grain
+  // actually leaves (that read as the word vibrating at the start and end of every flight)
+  float se = sin(e * PI);
+  float a = a_r.y * u_amp * se * (ink ? 0.15 : (sand ? 0.12 : (ember ? 0.6 : (neon ? 0.1 : (prism ? 0.25 : (anime ? 0.1 : (thread ? 0.15 : (bloom ? 0.4 : 1.0))))))));
+  // one smooth sideways drift per grain over the flight, no back-and-forth wobble (that read as shaking)
+  p.x += a * 0.6 * sin(a_r.z + t * 2.0);
+  p.y += a * 0.3 * cos(a_r.z * 1.7 + t * 1.6);
+  if (ember) {
+    // embers ride the heat: rise, and flutter side to side
+    p.y -= s * (60.0 + 170.0 * a_r.w);
+    p.x += s * (6.0 + 14.0 * a_r.w) * sin(u_t * (3.0 + 4.0 * a_r.w) + a_r.z * 3.0);
+  }
+  float fl = smoothstep(0.0, 0.35, s);
+  for (int i = 0; i < ${MAXOB}; i++) {
+    vec4 r = u_ob[i];
+    float wy = smoothstep(r.y - 46.0, r.y, p.y) * (1.0 - smoothstep(r.w, r.w + 46.0, p.y)) * fl;
+    vec4 o = u_os[i]; // (room left, room right, card center x)
+    // ink moves whole strokes around a card together, so a stroke stays one ribbon
+    float mid = (a_s.x + a_e.x) * 0.5 + ((ink ? h2 : fract(a_r.w * 3.77)) - 0.5) * (r.z - r.x) * 0.5;
+    bool right = o.y > 0.0 && (o.x <= 0.0 || mid > o.z);
+    float off = 6.0 + (ink ? 0.15 + 0.7 * h1 : fract(a_r.w * 7.31)) * (right ? o.y : o.x);
+    float tx = right ? max(p.x, r.z + off) : min(p.x, r.x - off);
+    p.x = mix(p.x, tx, wy);
+  }
+  // wind from the pointer: push out of a soft circle, only while in flight
+  vec2 d = p - u_ptr.xy; float dl = length(d) + 0.001;
+  p += d / dl * u_ptr.z * (1.0 - smoothstep(0.0, 130.0, dl)) * fl * (50.0 + 50.0 * a_r.w);
+  float rest = mix(a_z.x, a_z.y, e);
+  float base;
+  if (ink) base = mix(rest, 4.0 + 5.0 * a_r.w, smoothstep(0.0, 0.4, s));
+  else if (sand) base = rest * (1.0 + 0.4 * se);
+  else if (ember) base = mix(rest, 5.0 + 9.0 * a_r.w, smoothstep(0.0, 0.3, s));
+  else if (neon) base = rest * (1.0 + 0.9 * se);
+  else if (prism) base = rest * (1.0 + se * (0.5 + 1.5 * a_r.w));
+  else if (anime) base = streak && dash > 0.02 ? max(rest, 8.0 + 28.0 * dash) : rest * (1.0 + 0.5 * s + 0.25 * charge);
+  else base = rest * (1.0 + se * (0.15 + a_r.w * 0.6)) * (u_glow > 0.5 ? 1.0 + se * 0.35 : 1.0);
+  float psz = max(base, s * 1.9) * (trail > 0.0 ? 1.0 - trail * 0.2 : 1.0);
+  // speed lines: the head sits on the particle and the tail trails behind it
+  if (streak && dash > 0.02) { p -= dir * psz * 0.35; v_d = vec3(dir, psz * u_dpr); }
+  p.y -= u_scroll;
+  vec2 c = p / u_view * 2.0 - 1.0;
+  gl_Position = vec4(c.x, -c.y, 0.0, 1.0);
+  gl_PointSize = psz * u_dpr;
+  v_s = s;
+  if (ember) {
+    // heat catches fast, burns, cools on the way down; flicker is per particle
+    float heat = smoothstep(0.0, 0.1, t) * (1.0 - 0.9 * smoothstep(0.5, 1.0, t)) - trail * 0.18;
+    float flk = 0.55 + 0.45 * sin(u_t * (13.0 + 9.0 * a_r.w) + a_r.z * 11.0) * sin(u_t * 5.3 + a_r.z * 4.0);
+    v_f = vec2(clamp(heat, 0.0, 1.0), flk);
+  } else if (neon) v_f = vec2(fract(floor(fract(a_r.z * 5.3) * 4.0) * 0.5), 0.88 + 0.12 * sin(u_t * 31.0 + a_r.z * 9.0));
+  else if (prism) v_f = vec2(mix(a_h.x, a_h.y, e) * 0.8333 + s * 0.35, 0.0);
+  else if (anime) v_f = vec2(fract(a_r.w * 5.7), charge);
+  v_a = t <= 0.0 ? 1.0 - st.y : (t >= 1.0 ? 1.0 - st.z : 1.0);
+  if (trail > 0.0) v_a *= (s < 0.05 ? 0.0 : (trail < 1.5 ? 0.5 : (trail < 2.5 ? 0.22 : (trail < 3.5 ? 0.13 : 0.07))) * clamp(st.w * 3.0, 0.0, 1.0));
+  v_c = mix(u_ca[k].rgb, u_cb[k].rgb, e);
+}`;
+const FS = `
+precision mediump float;
+uniform vec3 u_c1, u_c2; uniform float u_gf;
+varying float v_s; varying float v_j; varying float v_a; varying vec3 v_c; varying float v_sty; varying vec2 v_f; varying vec3 v_d;
+vec3 fire(float h){
+  vec3 c0 = vec3(0.30, 0.02, 0.0), c1 = vec3(0.92, 0.22, 0.02), c2 = vec3(1.0, 0.58, 0.10), c3 = vec3(1.0, 0.92, 0.66);
+  return h < 0.35 ? mix(c0, c1, h / 0.35) : (h < 0.72 ? mix(c1, c2, (h - 0.35) / 0.37) : mix(c2, c3, (h - 0.72) / 0.28));
+}
+vec3 hsl(float h, float s, float l){
+  vec3 r = clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+  return l + s * (r - 0.5) * (1.0 - abs(2.0 * l - 1.0));
+}
+void main(){
+  if (v_a < 0.01) discard;
+  vec2 q = gl_PointCoord - 0.5;
+  int id = int(v_sty + 0.5);
+  if (v_d.z > 0.0) {
+    // anime speed line: a thin stroke along the direction of travel, bright at the head
+    float al = dot(q, v_d.xy), pp = abs(dot(q, vec2(-v_d.y, v_d.x)));
+    float w = 1.1 / v_d.z;
+    float la = (1.0 - smoothstep(w, w + 1.2 / v_d.z, pp)) * smoothstep(-0.5, 0.3, al) * (1.0 - smoothstep(0.4, 0.5, al));
+    if (la < 0.02) discard;
+    vec3 pal = v_f.x < 0.34 ? vec3(1.0, 0.18, 0.5) : (v_f.x < 0.67 ? vec3(0.08, 0.08, 0.08) : vec3(0.0, 0.72, 1.0));
+    gl_FragColor = vec4(pal, la * v_a);
+    return;
+  }
+  float d2 = dot(q, q) * 4.0;
+  bool flying = v_s > 0.03;
+  if (flying && d2 > 1.0) discard;
+  vec3 hot = mix(u_c1, u_c2, v_j);
+  vec3 col = mix(v_c, hot, smoothstep(0.0, 0.6, v_s));
+  float a = 1.0 - v_s * 0.25;
+  if (id == 1) { col = v_c; a = flying ? (1.0 - smoothstep(0.55, 1.0, d2)) * 0.8 : 1.0; } // wet ink: dense core, soft edge
+  else if (id == 3) { col = mix(v_c, hot, 0.45 * smoothstep(0.0, 0.5, v_s)); }
+  else if (id == 2) {
+    if (flying) {
+      float h = v_f.x * (0.6 + 0.3 * v_f.y + 0.25 * smoothstep(0.75, 1.0, v_j));
+      float core = exp(-d2 * 10.0), halo = exp(-d2 * 2.2) * 0.45;
+      col = mix(v_c, fire(h), smoothstep(0.0, 0.2, v_f.x)) * (0.8 + 0.6 * core);
+      a = (core + halo * (0.4 + h)) * (0.25 + 0.75 * v_f.y) * (0.5 + 0.5 * smoothstep(0.0, 0.3, v_f.x)) * 0.85;
+    }
+  }
+  else if (id == 5) {
+    // neon: hot pink or electric cyan with a white-hot core and a slight buzz
+    vec3 nc = v_f.x < 0.5 ? vec3(1.0, 0.17, 0.84) : vec3(0.1, 0.9, 1.0);
+    col = mix(v_c, nc, smoothstep(0.0, 0.25, v_s));
+    if (flying) { float core = exp(-d2 * 9.0); col = mix(col, vec3(1.0), core * 0.2); a = (core * 0.55 + exp(-d2 * 2.4) * 0.2) * v_f.y; }
+    else a = 0.72;
+  }
+  else if (id == 6) {
+    // prism: every grain keeps its own hue, matching the rainbow gradient on the words
+    col = hsl(fract(v_f.x), 1.0, 0.62);
+    if (flying) { float core = exp(-d2 * 8.0); col = mix(col, vec3(1.0), core * 0.12); a = core * 0.42 + exp(-d2 * 2.5) * 0.14; }
+    else a = 0.72;
+  }
+  else if (id == 7) {
+    // anime: flat cel colors with hard edges; the charge tints the word before it launches
+    vec3 pal = v_f.x < 0.16 ? vec3(1.0, 0.18, 0.5) : (v_f.x < 0.84 ? (v_f.x < 0.5 ? vec3(1.0, 0.82, 0.0) : vec3(1.0, 0.62, 0.0)) : vec3(0.0, 0.72, 1.0));
+    col = mix(v_c, pal, max(smoothstep(0.0, 0.2, v_s), v_f.y));
+    a = 1.0;
+  }
+  else if (u_gf > 0.5 && flying) { a = exp(-d2 * 2.6) * (u_gf > 1.5 ? 0.95 : 0.55); }
+  gl_FragColor = vec4(col, a * v_a);
+}`;
+function initGL() {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  ['u_t', 'u_scroll', 'u_dur', 'u_dpr', 'u_amp', 'u_pass', 'u_glow', 'u_gf', 'u_view', 'u_ptr', 'u_c1', 'u_c2'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  ['u_st', 'u_ca', 'u_cb', 'u_cen', 'u_ob', 'u_os'].forEach(n => U[n] = gl.getUniformLocation(prog, n + '[0]'));
+  buf = gl.createBuffer();
+  gl.enable(gl.BLEND);
+}
+const STRIDE = 13; // a_s(2) a_e(2) a_r(4) a_z(2) a_k(1) a_h(2: prism hues, or the neon trace row)
+const COUNT_K = { ink: 0.7, ember: 0.4, neon: 0.5, prism: 0.6, anime: 0.35 };
+/* open rows between the two words that no card covers, for the neon traces */
+function lanesFor(A, B) {
+  const y0 = A.midY + A.capH / 2 + 10, y1 = B.midY - B.capH / 2 - 10;
+  let free = y1 > y0 ? [[y0, y1]] : [];
+  for (const o of OB) {
+    const a = o.y0 - 8, b = o.y1 + 8;
+    free = free.flatMap(([u, v]) => b <= u || a >= v ? [[u, v]] : [[u, a], [b, v]].filter(([m, n]) => n - m > 12));
+  }
+  const tot = free.reduce((n, [u, v]) => n + v - u, 0), lanes = [];
+  for (let i = 0; i < 5 && tot > 0; i++) {
+    let d = (i + 0.5) / 5 * tot;
+    for (const [u, v] of free) { if (d <= v - u) { lanes.push(u + d); break; } d -= v - u; }
+  }
+  return lanes.length ? lanes : [(A.midY + B.midY) / 2];
+}
+const DUST_DUR = 0.62;
+function dustFor(T, k, out) {
+  const A = T.A, B = T.B;
+  const big = Math.max(A.size, B.size);
+  const target = clamp(big * big * 0.9, 1500, innerWidth < 700 ? 7000 : 13000) * (COUNT_K[T.style] || 1);
+  const sa = sample(A, target), sb = sample(B, target);
+  let pa = sa.pts, pb = sb.pts;
+  if (!pa.length || !pb.length) return;
+  const N = Math.max(pa.length, pb.length);
+  const grow = arr => { const n0 = arr.length; while (arr.length < N) { const q = arr[(rnd() * n0) | 0]; arr.push([q[0], q[1]]); } };
+  grow(pa); grow(pb);
+  const sortX = (arr, w) => arr.map(p => [p, p[0] + (rnd() - .5) * w * 0.08]).sort((a, b) => a[1] - b[1]).map(p => p[0]);
+  pa = sortX(pa, A.total); pb = sortX(pb, B.total);
+  const zA = sa.step * 1.2 + 0.2, zB = sb.step * 1.2 + 0.2;
+  const ampScale = clamp(big / 90, 0.35, 1);
+  T.off = out.length / STRIDE; T.cnt = N;
+  const lanes = T.style === 'neon' ? lanesFor(A, B) : null;
+  for (let i = 0; i < N; i++) {
+    const s = pa[i], e = pb[i];
+    const ph = rnd() * 6.283; // phase; for ink it also picks the grain's stroke
+    let inkU = 0;
+    const xn = (s[0] - A.left) / Math.max(1, A.total);
+    const yn = clamp((s[1] - (A.midY - A.capH / 2)) / Math.max(1, A.capH), 0, 1);
+    const delay = T.style === 'sand' ? 0.015 + (1 - yn) * 0.2 + xn * 0.04 + rnd() * 0.1
+      : T.style === 'ember' ? 0.015 + (1 - yn) * 0.12 + rnd() * 0.22
+      : T.style === 'anime' ? 0.28 + xn * 0.05 + rnd() * 0.03   // a short power-up, then everything launches together
+      : T.style === 'neon' ? 0.015 + xn * 0.14 + rnd() * 0.18
+      : T.style === 'ink' ? 0.015 + Math.min(7, Math.floor(xn * 8)) / 8 * 0.06 + (inkU = rnd()) * 0.3   // each stroke is drawn out head to tail
+      : T.style === 'thread' ? 0.015 + xn * 0.3 + rnd() * 0.02     // strictly in order, so it reads as one line
+      : T.style === 'bloom' ? 0.015 + rnd() * 0.06                 // all at once, like a burst
+      : 0.015 + xn * 0.1 + rnd() * 0.24;
+    const h0 = lanes ? lanes[(rnd() * lanes.length) | 0] : T.style === 'ink' ? inkU : clamp((s[0] - A.rx) / A.rw, 0, 1);
+    const h1 = lanes ? 0 : T.style === 'ink' ? clamp(Math.floor(xn * 8), 0, 7) : clamp((e[0] - B.rx) / B.rw, 0, 1);
+    out.push(s[0], s[1], e[0], e[1],
+      clamp(delay, 0, 0.98 - DUST_DUR),                            // delay
+      (8 + Math.pow(rnd(), 2) * 70) * ampScale,                    // swirl amplitude px
+      ph, rnd(),                                                   // phase, jitter
+      zA, zB, k, h0, h1);
+  }
+}
+/* The dust canvas is parked in the page over the whole flight path of the transition that is playing, and it stays put
+   while that flight runs. Nothing about it depends on the scroll position, so the browser scrolls it exactly like the
+   text around it. (Moving it with the scroll every frame let the canvas picture and its position arrive a frame apart,
+   which showed up as shake.) It only moves when a different transition starts. */
+let vw = 0, vh = 0, dpr = 1, docH = 0, canTop = -1;
+function sizeCanvas(H) {
+  const cap = gl ? Math.min(4096, gl.getParameter(gl.MAX_VIEWPORT_DIMS)[1], gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)) : 4096;
+  const w = document.documentElement.clientWidth, h = Math.round(H);
+  // soft dust doesn't need full resolution; a tall flight path lowers it a little more to stay inside GPU limits
+  const d = Math.min(1.5, devicePixelRatio || 1, cap / h, cap / w);
+  if (w === vw && h === vh && d === dpr) return;
+  dpr = d;
+  vw = w; vh = h;
+  canvas.style.width = vw + 'px'; canvas.style.height = vh + 'px';
+  canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
+  if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+}
+let darkBg = true;
+function uploadStatic() {
+  { const c = hexToRgb(cssVar('--bg')); darkBg = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] < 0.35; }
+  if (!gl || !prog) return;
+  gl.uniform3fv(U.u_c1, hexToRgb(cssVar('--dust')));
+  gl.uniform3fv(U.u_c2, hexToRgb(cssVar('--spark')));
+  const ca = new Float32Array(MAXT * 4), cb = new Float32Array(MAXT * 4), cen = new Float32Array(MAXT * 4);
+  T.forEach((t, i) => {
+    ca.set([...hexToRgb(t.A.ink), STYLES[t.style] || 0], i * 4); cb.set([...hexToRgb(t.B.ink), Math.floor(t.A.total) + Math.min(4095, t.B.total) / 4096], i * 4);
+    cen.set([t.A.left + t.A.total / 2, t.A.midY, t.B.left + t.B.total / 2, t.B.midY], i * 4);
+  });
+  gl.uniform4fv(U.u_ca, ca); gl.uniform4fv(U.u_cb, cb); gl.uniform4fv(U.u_cen, cen);
+  const ob = new Float32Array(MAXOB * 4).fill(-1e5), os = new Float32Array(MAXOB * 4);
+  OB.forEach((o, i) => { ob.set([o.x0, o.y0, o.x1, o.y1], i * 4); os.set([o.spL, o.spR, o.cx, 0], i * 4); });
+  gl.uniform4fv(U.u_ob, ob); gl.uniform4fv(U.u_os, os);
+}
+
+/* ---------- letters mode ---------- */
+const LET_DUR = 0.68;
+const SCRAMBLE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@?';
+function lettersFor(T) {
+  const A = T.A, B = T.B, out = [];
+  const used = new Array(A.glyphs.length).fill(false), pairs = [];
+  const nA = Math.max(1, A.glyphs.length), nB = B.glyphs.length;
+  B.glyphs.forEach((g, j) => {
+    let best = -1, bd = 1e9;
+    A.glyphs.forEach((a, i) => {
+      if (used[i] || a.ch.toUpperCase() !== g.ch.toUpperCase()) return;
+      const d = Math.abs(i / Math.max(1, nA - 1) - j / Math.max(1, nB - 1));
+      if (d < bd) { bd = d; best = i; }
+    });
+    if (best >= 0) { used[best] = true; pairs.push({ a: A.glyphs[best], b: g, ai: best }); }
+    else pairs.push({ a: null, b: g, ai: -1 });
+  });
+  const free = A.glyphs.map((a, i) => i).filter(i => !used[i]);
+  pairs.forEach(p => { if (!p.a && free.length) { const i = free.shift(); used[i] = true; p.a = A.glyphs[i]; p.ai = i; } });
+  free.forEach(i => pairs.push({ a: A.glyphs[i], b: null, ai: i }));
+  pairs.forEach(p => { if (!p.a) p.ai = (rnd() * nA) | 0; });
+  const big = Math.max(A.size, B.size);
+  const f0 = fstr(A.F, big), f1 = fstr(B.F, big);
+  pairs.forEach(p => {
+    const span = document.createElement('span');
+    const ch0 = p.a ? p.a.ch : p.b.ch, ch1 = p.b ? p.b.ch : ch0;
+    const font0 = p.a ? f0 : f1, font1 = p.b ? f1 : f0;
+    const ink0 = p.a ? A.ink : B.ink, ink1 = p.b ? B.ink : A.ink;
+    span.textContent = ch0; span.style.font = font0; span.style.lineHeight = '1';
+    span.style.width = (big * 1.1) + 'px'; span.style.height = big + 'px';
+    span.style.color = ink0;
+    lettersLayer.appendChild(span);
+    out.push({
+      el: span, sw: big * 1.1, sh: big,
+      ch0, ch1, font0, font1, ink0, ink1, shown: ch0,
+      swap: ch0 !== ch1 || font0 !== font1, swapped: false, scrT: 0,
+      sx: p.a ? p.a.cx : A.left + rnd() * A.total, sy: A.midY,
+      ex: p.b ? p.b.cx : B.left + rnd() * B.total, ey: p.b ? B.midY : B.midY + B.size * 1.2,
+      s0: A.size / big, s1: B.size / big,
+      delay: clamp(T.style === 'thread' ? (p.ai / nA) * 0.3 : T.style === 'bloom' ? rnd() * 0.06 : (p.ai / nA) * 0.22 + rnd() * 0.08, 0, 0.98 - LET_DUR),
+      bx: 0, by: 0, hop: 30 + rnd() * 30,
+      sway: (rnd() < .5 ? -1 : 1) * (10 + rnd() * 30) * clamp(big / 90, 0.4, 1), j: rnd() * 0.8,
+      rot: (rnd() - .5) * 70, flip: 0,
+      fadeOut: !p.b, fadeIn: !p.a, last: ''
+    });
+  });
+  // bloom: each letter bursts out away from the middle of the phrase, a little up or down
+  const cx = A.left + A.total / 2;
+  out.forEach(o => { const xo = (o.sx - cx) / Math.max(1, A.total / 2); let bx = Math.sign(xo || 1) * (0.3 + 0.7 * Math.abs(xo)), by = (rnd() - 0.5) * 1.6; const l = Math.hypot(bx, by) || 1; o.bx = bx / l; o.by = by / l; });
+  return out;
+}
+function setGlyph(o, ch, font, ink) {
+  if (o.shown !== ch) { o.shown = ch; o.el.textContent = ch; }
+  if (o.font !== font) { o.font = font; o.el.style.font = font; o.el.style.lineHeight = '1'; }
+  if (o.ink !== ink) { o.ink = ink; o.el.style.color = ink; }
+}
+function drawLetters(T, now) {
+  const p = T.pS, scramble = T.style === 'scramble', hide = calm();
+  for (const o of T.L) {
+    const t = clamp((p - o.delay) / LET_DUR, 0, 1);
+    // tilt, sway and hops follow the eased travel: a letter only leans once it is really moving, so the word never
+    // rocks in place at the start or end of a flight
+    const e = easeIO(t), s = Math.sin(e * Math.PI);
+    const late = t >= 0.5;
+    if (scramble && t > 0.55 && t < 0.97 && !o.fadeOut) {
+      if (now - o.scrT > 55) { o.scrT = now; setGlyph(o, SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0], o.font1, o.ink1); }
+    } else setGlyph(o, late ? o.ch1 : o.ch0, late ? o.font1 : o.font0, late ? o.ink1 : o.ink0);
+    let sc = mix(o.s0, o.s1, e);
+    // glyph swap: a quick fade through the change instead of shrinking (the shrink read as pulsing)
+    const swapDip = o.swap && !scramble ? 1 - 0.9 * Math.exp(-Math.pow((t - 0.5) / 0.07, 2)) : 1;
+    let yd = mix(o.sy, o.ey, e), xd = mix(o.sx, o.ex, e) + s * o.sway, r = s * o.rot + e * o.flip;
+    if (T.style === 'thread') { xd = mix(o.sx, o.ex, e); yd -= s * o.hop; r = s * o.rot * 0.25; }        // single file, each letter hops
+    else if (T.style === 'bloom') { const b = Math.pow(s, 0.6) * (50 + 110 * o.j); xd += o.bx * b; yd += o.by * b; r = s * o.rot * 2; sc *= 1 + 0.35 * s; }
+    const x = dodge(xd, yd, o.j, o.sw * 0.25 * sc, s, (o.sx + o.ex) / 2);
+    let a = 1;
+    if (o.fadeOut) a = 1 - smooth(0.25, 0.7, t);
+    if (o.fadeIn) a = smooth(0.35, 0.85, t);
+    a *= t <= 0 ? 1 - T.hA : t >= 1 ? 1 - T.hB : 1;
+    a *= swapDip;
+    if (hide) a = 0;
+    const tr = `translate(${(x - o.sw / 2).toFixed(2)}px,${(yd - o.sh / 2).toFixed(2)}px) rotate(${r.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+    const key = tr + a.toFixed(2);
+    if (key !== o.last) { o.last = key; o.el.style.transform = tr; o.el.style.opacity = a.toFixed(2); }
+  }
+}
+
+/* ---------- whoosh: filtered noise whose level and pitch follow flight speed ---------- */
+let ac = null, gain = null, bp = null;
+function startSound() {
+  if (ac) { ac.resume(); return; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  ac = new C();
+  const len = ac.sampleRate * 2, nb = ac.createBuffer(1, len, ac.sampleRate), d = nb.getChannelData(0);
+  let b0 = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = 0.97 * b0 + 0.03 * w; d[i] = b0 * 6; }
+  const src = ac.createBufferSource(); src.buffer = nb; src.loop = true;
+  bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.9;
+  gain = ac.createGain(); gain.gain.value = 0;
+  src.connect(bp).connect(gain).connect(ac.destination); src.start();
+}
+function soundLevel(level, pitch) {
+  if (!ac || !gain) return;
+  const t = ac.currentTime;
+  gain.gain.setTargetAtTime(opt.sound ? level : 0, t, 0.08);
+  bp.frequency.setTargetAtTime(500 + 2200 * pitch, t, 0.1);
+}
+
+/* ---------- build: one transition per data-src / data-dst pair ---------- */
+let T = [], built = false, lastW = 0;
+const hasGL = () => !!(gl && prog);
+const effRender = t => t.render === 'letters' ? 'letters' : t.render === 'dust' ? (hasGL() ? 'dust' : 'letters') : (opt.mode === 'dust' && hasGL() ? 'dust' : 'letters');
+function build() {
+  document.documentElement.classList.add('fx');
+  document.querySelectorAll('.word').forEach(fitWord);
+  measureObstacles();
+  lettersLayer.textContent = '';
+  const H = innerHeight;
+  T = [...document.querySelectorAll('[data-src]')].slice(0, MAXT).map(src => {
+    const dst = document.querySelector(`[data-dst="${src.dataset.src}"]`);
+    if (!dst) return null;
+    const A = layout(src), B = layout(dst);
+    let s0 = A.midY - parseFloat(src.dataset.at || 0.62) * H;
+    let s1 = B.midY - parseFloat(dst.dataset.at || 0.38) * H;
+    if (s1 - s0 < H * 0.3) { const m = (s0 + s1) / 2; s0 = m - H * 0.15; s1 = m + H * 0.15; }
+    const big = Math.max(A.size, B.size);
+    // the band the dust can reach: embers rise and blooms burst above the source, sand and slams overshoot below
+    const y0 = Math.min(A.midY, B.midY) - big - 260, y1 = Math.max(A.midY, B.midY) + big + 220;
+    const t = { A, B, s0, s1, y0, y1, dur: parseFloat(src.dataset.dur || 2.8), style: src.dataset.style || 'dust', render: src.dataset.render || 'global',
+      dir: 0, pS: 0, vel: 0, hA: 1, hB: 0, cA: src, cB: dst, oA: -1, oB: -1, off: 0, cnt: 0, L: [], shine: -1,
+      imp: dst.parentElement.querySelector('.impact') };
+    return t;
+  }).filter(Boolean);
+  T.forEach(t => { const sp = clamp((scrollY - t.s0) / (t.s1 - t.s0), 0, 1); t.dir = sp > 0.12 ? 1 : 0; t.pS = opt.timing === 'auto' ? t.dir : sp; });
+  // tall enough for the longest flight path, and for a couple of neighbouring flights at once
+  sizeCanvas(Math.max(Math.max(innerHeight, screen.height || 0) * 1.6, ...T.filter(t => t.render !== 'letters').map(t => t.y1 - t.y0)));
+  if (gl && prog) {
+    seed = 7;
+    const arr = [];
+    T.forEach((t, k) => { if (t.render !== 'letters') dustFor(t, k, arr); });
+    count = arr.length / STRIDE;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+    const attr = (name, size, off) => { const l = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, STRIDE * 4, off * 4); };
+    attr('a_s', 2, 0); attr('a_e', 2, 2); attr('a_r', 4, 4); attr('a_z', 2, 8); attr('a_k', 1, 10); attr('a_h', 2, 11);
+  }
+  seed = 11;
+  T.forEach(t => { if (t.render !== 'dust' || !hasGL()) t.L = lettersFor(t); });
+  uploadStatic();
+  built = true; lastW = innerWidth;
+  canvas.style.transform = 'translate3d(0,0,0)'; canTop = 0;
+  docH = document.documentElement.scrollHeight;
+  window.__flRanges = T.map(t => [t.s0, t.s1]);
+  window.__flP = () => T.map(t => +t.pS.toFixed(3));
+  applyMode();
+  kick();
+}
+
+/* ---------- frame loop: only runs while something is moving ---------- */
+let glDirty = true, glShown = true;
+const TRAILS = { ember: 1, neon: 1, anime: 1, ink: 1 }, ADDITIVE = { ember: 1, neon: 1, prism: 1 };
+let lastScrollY = scrollY, acc = 0, intent = 0;
+let raf = 0, lastT = 0, frames = 0, fpsT = 0, idleFrames = 0;
+const fpsEl = $('fps');
+const ST = new Float32Array(MAXT * 4);
+const LAND = { neon: 'flick', prism: '' }; // the class each style plays when its word lands (default: shine)
+function landFx(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+// hide the impact layers again once they finish, so nothing is left to composite
+addEventListener('animationend', e => {
+  const c = e.target.classList; if (!c) return;
+  if (c.contains('tone')) e.target.parentElement.classList.remove('hit');
+  if (c.contains('k')) $('ifx').classList.remove('go');
+});
+/* impact frame: jagged lightning from the word, drawn fresh for each hit, shown as a few hard cuts */
+function bolts(cx, cy, W, H) {
+  const out = [], R = Math.hypot(W, H) * 0.55;
+  const n = 12;
+  for (let i = 0; i < n; i++) {
+    const ang = (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+    const len = R * (0.45 + Math.random() * 0.6), segs = 9;
+    const make = (x, y, a, L, sg) => {
+      const pts = [[x, y]];
+      for (let k = 1; k <= sg; k++) {
+        const d = (k / sg) * L, j = (Math.random() - 0.5) * 2 * (10 + 26 * Math.random());
+        pts.push([x + Math.cos(a) * d - Math.sin(a) * j, y + Math.sin(a) * d + Math.cos(a) * j]);
+      }
+      return pts;
+    };
+    const main = make(cx, cy, ang, len, segs);
+    out.push({ pts: main, w: 3 + Math.random() * 6 });
+    // one or two side branches
+    for (let b = 0; b < 1 + (Math.random() < 0.5 ? 1 : 0); b++) {
+      const at = main[2 + ((Math.random() * 4) | 0)];
+      out.push({ pts: make(at[0], at[1], ang + (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.5), len * 0.35, 5), w: 1.5 + Math.random() * 2.5 });
+    }
+  }
+  return out;
+}
+function impactFrame(dst) {
+  const fx = $('ifx'), r = dst.getBoundingClientRect(), cs = getComputedStyle(dst);
+  const W = innerWidth, H = innerHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const B = bolts(cx, cy, W, H);
+  const path = b => 'M' + b.pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+  const svg = (stroke, core) => B.map(b => `<path d="${path(b)}" fill="none" stroke="${stroke}" stroke-width="${b.w.toFixed(1)}" stroke-linejoin="miter" stroke-linecap="square"/>` +
+    (core ? `<path d="${path(b)}" fill="none" stroke="${core}" stroke-width="${(b.w * 0.3).toFixed(1)}"/>` : '')).join('');
+  fx.querySelectorAll('svg').forEach((el, i) => { el.setAttribute('viewBox', `0 0 ${W} ${H}`); el.innerHTML = i === 0 ? svg('#ff1630', '#ffd9de') : svg('#060506', ''); });
+  fx.querySelectorAll('b').forEach(el => {
+    el.textContent = dst.textContent;
+    el.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;font-size:${cs.fontSize};line-height:${cs.lineHeight}`;
+  });
+  landFx(fx, 'go');
+}
+const SHINE_MS = 900;
+function frame(now) {
+  raf = 0;
+  if (opt.off) { // shake test: nothing runs, every word is plain page text
+    T.forEach(t => { t.cA.style.opacity = ''; t.cB.style.opacity = ''; t.oA = t.oB = -1; });
+    lastT = 0; fpsEl.textContent = 'off'; fpsEl.className = 'fps'; return;
+  }
+  const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60;
+  lastT = now;
+  const scroll = scrollY;
+  const dy = scroll - lastScrollY; lastScrollY = scroll;
+  // scroll intent with a dead zone, so tiny opposite nudges (momentum, trackpads, rubber-banding) don't flip the animation back and forth
+  if (dy) { acc = Math.sign(dy) === Math.sign(acc) ? acc + dy : dy; if (acc > 24) intent = 1; else if (acc < -48) intent = -1; }
+  const H = innerHeight;
+  let moving = false, anyFlight = false, flightSum = 0, velMax = 0;
+  const kf = 1 - Math.exp(-dt * 9), isCalm = calm();
+  T.forEach((t, i) => {
+    const sp = clamp((scroll - t.s0) / (t.s1 - t.s0), 0, 1);
+    const prev = t.pS;
+    let target;
+    if (opt.timing === 'auto') {
+      // scroll only decides the direction; time drives the motion so it never stalls mid-flight
+      if (sp <= 0.04) t.dir = 0;
+      else if (intent > 0 && sp > 0.12) t.dir = 1;
+      else if (intent < 0 && sp < 0.9) t.dir = 0;
+      target = t.dir;
+      const step = dt / (isCalm ? Math.min(1.2, t.dur) : t.dur);
+      t.pS = target > t.pS ? Math.min(target, t.pS + step) : Math.max(target, t.pS - step * 2.2);
+    } else {
+      // critically damped spring: velocity stays continuous, so stepped wheel scrolling doesn't make the pieces lurch
+      target = sp;
+      const K = 40, Cd = 2 * Math.sqrt(K);
+      t.v = (t.v || 0) + ((target - t.pS) * K - Cd * t.v) * dt;
+      t.pS = clamp(t.pS + t.v * dt, 0, 1);
+      if (Math.abs(target - t.pS) < 0.0005 && Math.abs(t.v) < 0.003) { t.pS = target; t.v = 0; }
+    }
+    t.vel = mix(t.vel, Math.abs(t.pS - prev) / Math.max(dt, 1e-3), 0.25);
+    if (t.pS !== target) moving = true;
+    if (t.pS > 0.005 && t.pS < 0.995) {
+      anyFlight = true;
+      const onScreen = Math.max(t.A.midY, t.B.midY) > scroll - 100 && Math.min(t.A.midY, t.B.midY) < scroll + H + 100;
+      if (onScreen && !isCalm) { flightSum += Math.sin(t.pS * Math.PI); velMax = Math.max(velMax, t.vel); }
+    }
+    // landing shimmer when a forward play completes
+    // landing effects: the anime impact frame fires on the slam, the others when the word finishes
+    if (opt.shimmer && !isCalm) {
+      if (t.style === 'anime') { if (prev < 0.95 && t.pS >= 0.95) { impactFrame(t.cB); if (t.imp) { const imp = t.imp; setTimeout(() => landFx(imp, 'hit'), 230); } } }
+      else if (prev < 1 && t.pS >= 1) { const c = LAND[t.style] ?? 'shine'; if (c) landFx(t.cB, c); }
+    }
+    if (isCalm) { t.hA = 1; t.hB = smooth(0.3, 0.85, t.pS); }
+    else { t.hA = 1 - smooth(0.006, 0.03, t.pS); t.hB = smooth(0.975, 0.997, t.pS); }
+    if (t.hA !== t.oA) { t.oA = t.hA; t.cA.style.opacity = t.hA.toFixed(3); }
+    if (t.hB !== t.oB) { t.oB = t.hB; t.cB.style.opacity = t.hB.toFixed(3); }
+    ST[i * 4] = t.pS; ST[i * 4 + 1] = t.hA; ST[i * 4 + 2] = t.hB; ST[i * 4 + 3] = t.vel;
+  });
+  // wind strength eases in while the pointer moves and fades after it stops
+  const live = now - ptr.last < 120;
+  ptr.str = live ? Math.min(1, ptr.str + dt * 6) : Math.max(0, ptr.str - dt * 1.6);
+  if (ptr.str > 0 && anyFlight) moving = true;
+  if (gl && prog) {
+    let drawList = isCalm ? [] : T.filter(t => t.cnt && effRender(t) === 'dust' && t.pS > 0 && t.pS < 1);
+    // if the flights in progress don't fit on the canvas together, keep the ones on screen (the others can't be seen)
+    const span = L => Math.max(...L.map(t => t.y1)) - Math.min(...L.map(t => t.y0));
+    if (drawList.length > 1 && span(drawList) > vh) {
+      const mid = scroll + innerHeight / 2;
+      drawList.sort((a, b) => Math.abs((a.y0 + a.y1) / 2 - mid) - Math.abs((b.y0 + b.y1) / 2 - mid));
+      const keep = [drawList[0]];
+      for (const t of drawList.slice(1)) if (span([...keep, t]) <= vh) keep.push(t);
+      drawList = keep;
+    }
+    // only touch the canvas when dust is flying; otherwise hide it so the browser has nothing extra to composite while scrolling
+    if (glDirty) { gl.clear(gl.COLOR_BUFFER_BIT); glDirty = false; }
+    const glVis = drawList.length > 0;
+    if (glVis !== glShown) { glShown = glVis; canvas.style.visibility = glVis ? 'visible' : 'hidden'; }
+    if (drawList.length) {
+      glDirty = true;
+      gl.uniform4fv(U.u_st, ST);
+      const D = devicePixelRatio || 1;
+      // park the canvas over the flights in progress; it only moves when the set of flights changes, never with scroll
+      const top = Math.round(clamp(Math.min(...drawList.map(t => t.y0)), 0, Math.max(0, docH - vh)) * D) / D;
+      if (top !== canTop) { canTop = top; canvas.style.transform = `translate3d(0,${top}px,0)`; }
+      gl.uniform1f(U.u_t, now / 1000); gl.uniform1f(U.u_scroll, canTop);
+      gl.uniform1f(U.u_dur, DUST_DUR); gl.uniform1f(U.u_dpr, dpr); gl.uniform1f(U.u_amp, 1);
+      gl.uniform2f(U.u_view, vw, vh); gl.uniform1f(U.u_glow, opt.glow ? 1 : 0); gl.uniform1f(U.u_gf, opt.glow ? (darkBg ? 1 : 2) : 0);
+      gl.uniform3f(U.u_ptr, ptr.cx, ptr.cy, ptr.str);
+      // additive light only where the page behind is dark (dark theme, or the ember night band); normal blending on light pages
+      // ember, neon and prism always sit on a dark band, so they always add light; anime sits on paper, so it never does
+      const passes = [1];
+      if (opt.glow || drawList.some(t => TRAILS[t.style])) passes.push(2, 3);
+      if (drawList.some(t => t.style === 'neon' || t.style === 'ink')) passes.push(4, 5);
+      for (const pass of passes) {
+        gl.uniform1f(U.u_pass, pass);
+        for (const t of drawList) {
+          if (pass >= 2 && (t.style === 'sand' || (!opt.glow && !TRAILS[t.style]))) continue;
+          if (pass >= 4 && t.style !== 'neon' && t.style !== 'ink') continue;
+          const add = ADDITIVE[t.style] || (opt.glow && darkBg && t.style !== 'sand' && t.style !== 'anime' && t.style !== 'ink');
+          if (add) gl.blendFunc(gl.SRC_ALPHA, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.drawArrays(gl.POINTS, t.off, t.cnt);
+        }
+      }
+    }
+  }
+  T.forEach(t => {
+    if (!t.L.length || effRender(t) !== 'letters') return;
+    // letters at rest don't change, so skip them (one last pass after they settle)
+    const rest = t.pS <= 0 || t.pS >= 1;
+    if (rest && t.restDrawn === t.pS) return;
+    drawLetters(t, now); t.restDrawn = rest ? t.pS : -1;
+  });
+  if (opt.sound) soundLevel(clamp(flightSum, 0, 1) * (0.012 + 0.05 * clamp(velMax * 2, 0, 1)), clamp(velMax * 2, 0, 1));
+  frames++;
+  if (now - fpsT > 500) {
+    const f = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now;
+    fpsEl.textContent = f + ' fps';
+    fpsEl.className = 'fps ' + (f >= 55 ? 'ok' : f >= 45 ? 'warn' : 'bad');
+  }
+  if (anyFlight && !isCalm) moving = true;
+  idleFrames = moving ? 0 : idleFrames + 1;
+  if (idleFrames < 3) raf = requestAnimationFrame(frame);
+  else { lastT = 0; fpsEl.textContent = 'idle'; fpsEl.className = 'fps'; soundLevel(0, 0); }
+}
+function kick() { idleFrames = 0; if (!raf && built) { if (!lastT) { frames = 0; fpsT = performance.now(); } raf = requestAnimationFrame(frame); } }
+addEventListener('scroll', kick, { passive: true });
+
+let rt = 0;
+const rebuildSoon = ms => { clearTimeout(rt); rt = setTimeout(build, ms); };
+addEventListener('resize', () => { kick(); if (Math.abs(innerWidth - lastW) > 1) rebuildSoon(150); });
+let lastBodyH = 0;
+new ResizeObserver(() => { const h = document.body.scrollHeight; if (Math.abs(h - lastBodyH) > 2) { lastBodyH = h; if (built) rebuildSoon(200); } }).observe(document.body);
+const recolor = () => { if (!built) return; T.forEach(t => { t.A.ink = fontOf(t.A.el).ink; t.B.ink = fontOf(t.B.el).ink; }); seed = 11; lettersLayer.textContent = ''; T.forEach(t => { if (t.render !== 'dust' || !hasGL()) t.L = lettersFor(t); }); uploadStatic(); applyMode(); kick(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------- controls ---------- */
+function applyMode() {
+  const dust = opt.mode === 'dust' && !!gl && !!prog;
+  $('mDust').setAttribute('aria-pressed', String(dust));
+  $('mLetters').setAttribute('aria-pressed', String(!dust));
+  T.forEach(t => { t.restDrawn = -1; const vis = effRender(t) === 'letters' ? 'visible' : 'hidden'; t.L.forEach(o => { o.el.style.visibility = vis; o.last = ''; }); });
+  if (gl && prog) gl.clear(gl.COLOR_BUFFER_BIT);
+}
+function setMode(m) { opt.mode = m; save(); applyMode(); kick(); }
+$('mDust').onclick = () => setMode('dust');
+$('mLetters').onclick = () => setMode('letters');
+function setTiming(v) {
+  opt.timing = v; save();
+  $('tAuto').setAttribute('aria-pressed', String(v === 'auto')); $('tScroll').setAttribute('aria-pressed', String(v === 'scroll'));
+  $('tNote').textContent = v === 'auto' ? 'Starts when you scroll past it, then finishes at its own pace. Scroll back up to reverse it.' : 'Moves only as far as you scroll. Stop scrolling and it pauses.';
+  T.forEach(t => { const sp = clamp((scrollY - t.s0) / (t.s1 - t.s0), 0, 1); t.dir = sp > 0.12 ? 1 : 0; });
+  kick();
+}
+$('tAuto').onclick = () => setTiming('auto');
+$('tScroll').onclick = () => setTiming('scroll');
+const switches = { oGlow: 'glow', oShimmer: 'shimmer', oSound: 'sound', oCalm: 'calm' };
+Object.entries(switches).forEach(([id, key]) => {
+  const el = $(id);
+  el.setAttribute('aria-checked', String(!!opt[key]));
+  el.onclick = () => {
+    opt[key] = !opt[key]; el.setAttribute('aria-checked', String(opt[key])); save();
+    if (key === 'sound') { if (opt.sound) startSound(); else soundLevel(0, 0); }
+    if (key === 'calm' || key === 'off') T.forEach(t => { t.restDrawn = -1; t.L.forEach(o => o.last = ''); });
+    if (key === 'off') document.documentElement.classList.toggle('fx-off', opt.off);
+    kick();
+  };
+});
+if (sysReduce) { $('oCalm').setAttribute('aria-checked', 'true'); $('oCalm').disabled = true; $('oCalm').querySelector('small').textContent = 'On, because your device asks for reduced motion.'; }
+const panel = $('panel'), wordsBtn = $('wordsBtn');
+const openPanel = v => { panel.hidden = !v; wordsBtn.setAttribute('aria-expanded', String(v)); };
+wordsBtn.onclick = () => openPanel(panel.hidden);
+$('cancel').onclick = () => openPanel(false);
+const clean = s => s.toUpperCase().replace(/[^A-Z0-9 '!?&.,\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+function setWords(a, b) {
+  a = clean(a) || 'MAXDEPTH'; b = clean(b) || 'SAY HELLO';
+  wTop.textContent = a; wBot.textContent = b; $('inTop').value = a; $('inBot').value = b;
+  build();
+}
+$('apply').onclick = () => { setWords($('inTop').value, $('inBot').value); openPanel(false); };
+$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setWords(b.dataset.a, b.dataset.b); });
+
+if (gl) { try { initGL(); } catch (e) { console.error(e); prog = null; } }
+if (!gl || !prog) { $('mDust').disabled = true; $('mDust').title = 'WebGL is not available here'; opt.mode = 'letters'; }
+setTiming(opt.timing);
+
+const start = () => build();
+const fam = getComputedStyle(wTop).fontFamily;
+if (document.fonts && document.fonts.ready) Promise.all([document.fonts.load(`100px ${fam}`), document.fonts.load('600 16px Inter')]).then(() => document.fonts.ready).then(start, start);
+else addEventListener('load', start);
+})();
+</script>
+</body>
+</html>
