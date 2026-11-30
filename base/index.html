@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<title>The Purrloined Page</title>
+<meta name="description" content="A bookstore and cat cafe. Coffee, secondhand books, and twelve adoptable cats.">
+<meta name="theme-color" content="#f6efe4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+<!--
+  BASE TEMPLATE (drag-and-lock layout)
+  ------------------------------------
+  1. Every top-level <section class="blk" data-block="id" data-name="Label"> inside #canvas is a movable block.
+  2. Press "Edit layout" (or E), drag blocks around, resize from the corner, lock what should stay put.
+  3. Export > "Download site" saves a clean index.html with the layout baked in and the editor removed.
+  Brand it by changing the tokens in :root below. Add a block by adding a new <section class="blk">.
+-->
+<style>
+:root{
+  --bg:#f6efe4; --card:#fffaf2; --ink:#2a211c; --muted:#6f6158; --line:#e6d8c4;
+  --accent:#c4572e; --accent-ink:#fff; --sage:#5f7a5a; --gold:#d9a441;
+  --radius:18px;
+  --font-display:"Fraunces",Georgia,serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
+h2{font-size:1.7rem}
+h3{font-size:1.15rem}
+p{margin:0 0 1em}
+a{color:var(--accent)}
+.page{max-width:1200px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 48px}
+
+/* ---- Layout runtime (keep) ---- */
+.canvas{display:grid;gap:16px}
+.js .canvas{display:block;position:relative}
+.js .blk{position:absolute;top:0;left:0}
+.blk{display:flex;flex-direction:column;min-width:0;container-type:inline-size}
+.blk>.panel{flex:1}
+
+/* ---- Site styles ---- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:600;text-decoration:none;border:0}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.6em}
+
+.nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap;height:100%;padding:8px 4px}
+.logo{font-family:var(--font-display);font-weight:700;font-size:1.35rem;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:1rem}
+.nav ul{display:flex;gap:18px;list-style:none;margin:0 0 0 auto;padding:0;flex-wrap:wrap}
+.nav ul a{color:var(--ink);text-decoration:none;font-weight:500}
+.nav ul a:hover{color:var(--accent)}
+
+.hero{display:flex;gap:28px;align-items:center;background:linear-gradient(135deg,#fffaf2 0%,#f8e7d4 100%);padding:40px}
+.hero h1{font-size:clamp(2rem,6.5cqi,3.4rem)}
+.hero p{font-size:1.1rem;color:var(--muted);max-width:34ch}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero-copy{flex:1;min-width:0}
+.stack{flex:0 0 160px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.stack i{display:block;height:26px;border-radius:4px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.stack i:nth-child(1){width:120px;background:var(--sage);transform:rotate(-3deg)}
+.stack i:nth-child(2){width:150px;background:var(--gold)}
+.stack i:nth-child(3){width:132px;background:var(--accent);transform:rotate(2deg)}
+.stack i:nth-child(4){width:156px;background:#3d4f6b}
+.stack i:nth-child(5){width:140px;background:#a78a6a;transform:rotate(-1.5deg)}
+.blk[data-w="narrow"] .stack{display:none}
+
+.hours table{width:100%;border-collapse:collapse}
+.hours td{padding:7px 0;border-bottom:1px dashed var(--line)}
+.hours td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.hours tr.today td{font-weight:700;color:var(--accent)}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;padding:4px 12px;border-radius:999px;background:#eee4d6;margin-bottom:12px}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#999}
+.badge.open{background:#e3eedc;color:#36502f}.badge.open::before{background:#4a8a3c}
+.badge:empty{display:none}
+
+.cats .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}
+.cat{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.cat .ph{aspect-ratio:4/3;display:grid;place-items:center;color:rgba(255,255,255,.9);font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.ph-1{background:linear-gradient(135deg,#d99a6c,#a8643c)}
+.ph-2{background:linear-gradient(135deg,#7d7f88,#4b4d55)}
+.ph-3{background:linear-gradient(135deg,#e8d3b0,#b99b6c)}
+.ph-4{background:linear-gradient(135deg,#3a3a40,#16161a)}
+.cat .meta{padding:12px 14px}
+.cat h3{margin:0 0 2px}
+.cat p{margin:0;font-size:.9rem;color:var(--muted)}
+.tag{display:inline-block;margin-top:8px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sage)}
+
+.menu ul{list-style:none;margin:0;padding:0;columns:2 220px;column-gap:32px}
+.menu li{display:flex;gap:8px;break-inside:avoid;padding:6px 0}
+.menu li span:nth-child(2){flex:1;border-bottom:1.5px dotted var(--line);transform:translateY(-6px)}
+.menu li span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+
+.events ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.events li{display:flex;gap:14px;align-items:flex-start}
+.date{flex:0 0 54px;text-align:center;border-radius:12px;background:var(--ink);color:var(--bg);padding:6px 0;line-height:1.1}
+.date b{display:block;font-family:var(--font-display);font-size:1.4rem}
+.date small{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase}
+.events h3{margin:2px 0 2px;font-size:1.05rem}
+.events p{margin:0;font-size:.9rem;color:var(--muted)}
+
+.visit{display:flex;flex-direction:column}
+.map{position:relative;flex:1;min-height:180px;border-radius:12px;overflow:hidden;margin-top:12px;
+  background:
+    linear-gradient(90deg,transparent 46%,#fff 46% 50%,transparent 50%),
+    linear-gradient(0deg,transparent 58%,#fff 58% 62%,transparent 62%),
+    linear-gradient(28deg,transparent 30%,#f2e6d3 30% 33%,transparent 33%),
+    linear-gradient(135deg,#dfe8d6,#cfdcc4)}
+.map::after{content:"";position:absolute;left:calc(48% - 11px);top:calc(60% - 30px);width:22px;height:22px;border-radius:50% 50% 50% 0;background:var(--accent);transform:rotate(-45deg);box-shadow:0 4px 8px rgba(0,0,0,.2)}
+.map small{position:absolute;left:10px;bottom:8px;font-size:.72rem;color:var(--muted)}
+
+.quote blockquote{margin:0;font-family:var(--font-display);font-size:1.45rem;line-height:1.35}
+.quote cite{display:block;margin-top:14px;font-style:normal;color:var(--muted);font-size:.9rem}
+
+.cta{display:flex;align-items:center;gap:24px;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cta h2{margin:0}
+.cta p{margin:6px 0 0;color:#cdbfae}
+.cta .btn{margin-left:auto}
+
+.foot{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--muted);font-size:.9rem;padding:12px 4px;height:100%}
+.foot a{color:var(--muted)}
+
+.is-phone .hero{flex-direction:column;align-items:flex-start;padding:28px}
+.is-phone .nav ul{margin-left:0;width:100%}
+.is-phone .cta .btn{margin-left:0}
+</style>
+
+<!-- ======== EDITOR STYLES (removed on export) ======== -->
+<style data-editor>
+html.editing body{padding-top:64px;user-select:none;-webkit-user-select:none}
+html.editing .canvas{padding-bottom:200px;background-image:
+  repeating-linear-gradient(90deg,rgba(56,132,255,.07) 0 calc(var(--colw,100px) - var(--gap,16px)),transparent calc(var(--colw,100px) - var(--gap,16px)) var(--colw,100px)),
+  repeating-linear-gradient(0deg,rgba(56,132,255,.10) 0 1px,transparent 1px var(--row,24px));
+  background-size:calc(100% + var(--gap,16px)) 100%,100% var(--row,24px);border-radius:8px}
+html.editing.is-phone .canvas{background-image:none}
+html.editing .blk{transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease}
+html.editing .blk.dragging{transition:none;z-index:40;filter:drop-shadow(0 18px 30px rgba(0,0,0,.25))}
+.ed-ov{display:none}
+html.editing .ed-ov{display:block;position:absolute;inset:-3px;z-index:5;border:2px solid #3884ff;background:rgba(56,132,255,.16);border-radius:calc(var(--radius) + 3px);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+html.editing .blk.dragging .ed-ov{cursor:grabbing;background:rgba(56,132,255,.26)}
+html.editing .blk.sel .ed-ov{border-color:#f2b705;background:rgba(242,183,5,.16);box-shadow:0 0 0 4px rgba(242,183,5,.25)}
+html.editing .blk.locked .ed-ov{border-style:dashed;border-color:#7a7f8c;background:rgba(60,64,80,.16);cursor:default}
+html.editing .blk.locked.sel .ed-ov{border-color:#f2b705}
+.ed-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font:600 14px/1.2 Inter,system-ui,sans-serif;color:#fff;background:rgba(14,26,56,.88);padding:7px 14px;border-radius:12px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 16px);overflow:hidden}
+.ed-label small{font-weight:500;font-size:11px;opacity:.75;font-variant-numeric:tabular-nums}
+.ed-grip,.ed-lk{position:absolute;top:8px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;border:0;color:#fff;background:#1d4ed8;cursor:grab;touch-action:none;padding:0}
+.ed-grip{left:8px}
+.ed-lk{right:8px;background:rgba(14,26,56,.85);cursor:pointer}
+.blk.locked .ed-lk{background:#f2b705;color:#1a1300}
+.blk.locked .ed-grip,.blk.locked .ed-rs{display:none}
+.ed-grip svg,.ed-lk svg{width:18px;height:18px}
+.ed-rs{position:absolute;right:0;bottom:0;width:28px;height:28px;cursor:nwse-resize;touch-action:none;border-bottom-right-radius:calc(var(--radius) + 1px);background:linear-gradient(135deg,transparent 50%,#1d4ed8 50%)}
+html.is-phone .ed-rs{display:none}
+.ed-ph{position:absolute;z-index:1;border:2px dashed #3884ff;border-radius:var(--radius);background:rgba(56,132,255,.10);pointer-events:none;transition:left .12s,top .12s,width .12s,height .12s}
+html.pv-phone .page{max-width:422px;margin-top:12px;border:10px solid #1b1b20;border-radius:36px;padding:28px 16px 32px;background:var(--bg);box-shadow:0 30px 60px rgba(0,0,0,.18)}
+html.pv-phone body{background:#e9e3da}
+@keyframes ed-wig{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.ed-wig .ed-ov{animation:ed-wig .25s 2}
+
+#ed-root{font:500 14px/1.3 Inter,system-ui,sans-serif;color:#e8ecf6}
+#ed-root button{font:inherit;color:inherit;cursor:pointer}
+.ed-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:90;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:0;background:#141c30;color:#fff!important;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.ed-fab svg{width:18px;height:18px}
+html.editing .ed-fab{display:none}
+.ed-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:95;height:56px;align-items:center;gap:6px;padding:0 12px;background:#141c30;box-shadow:0 4px 20px rgba(0,0,0,.25);overflow-x:auto;scrollbar-width:none}
+html.editing .ed-bar{display:flex}
+.ed-title{display:flex;align-items:center;gap:8px;font-weight:700;color:#fff;margin-right:6px;white-space:nowrap}
+.ed-title i{width:10px;height:10px;border-radius:50%;background:#3884ff;box-shadow:0 0 0 4px rgba(56,132,255,.3)}
+.ed-bar button,.ed-panel button,.ed-pop button,.ed-modal button{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);white-space:nowrap}
+.ed-bar button:hover,.ed-panel button:hover,.ed-pop button:hover{background:rgba(255,255,255,.14)}
+.ed-bar button:disabled,.ed-panel button:disabled{opacity:.4;cursor:default}
+.ed-bar button[aria-pressed="true"],.ed-panel button[aria-pressed="true"]{background:#3884ff;border-color:#3884ff;color:#fff}
+#ed-root button.pri{background:#f2b705;border-color:#f2b705;color:#1a1300;font-weight:700}
+.ed-seg{display:flex}
+.ed-seg button:first-child{border-radius:9px 0 0 9px}.ed-seg button:last-child{border-radius:0 9px 9px 0;border-left:0}
+.ed-sp{flex:1;min-width:8px}
+.ed-pop{position:fixed;top:60px;z-index:96;min-width:240px;padding:8px;border-radius:12px;background:#1b2440;box-shadow:0 18px 40px rgba(0,0,0,.35);display:grid;gap:6px}
+.ed-pop[hidden]{display:none}
+.ed-pop button{text-align:left;width:100%}
+.ed-pop p{margin:4px 6px;color:#aab3c9;font-size:13px}
+.ed-panel{display:none;position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:94;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px;border-radius:14px;background:#141c30;box-shadow:0 16px 40px rgba(0,0,0,.3);flex-wrap:wrap;gap:6px;align-items:center}
+html.editing .ed-panel.on{display:flex}
+.ed-panel .nm{font-weight:700;color:#fff;margin-right:4px}
+.ed-panel .ps{color:#aab3c9;font-variant-numeric:tabular-nums;margin-right:6px;font-size:13px}
+.ed-panel .grp{display:flex;gap:4px;align-items:center}
+.ed-toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-10px);z-index:99;padding:10px 16px;border-radius:10px;background:#141c30;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+.ed-toast.on{opacity:1;transform:translate(-50%,0)}
+html:not(.editing) .ed-toast{top:auto;bottom:80px}
+.ed-modal{position:fixed;inset:0;z-index:100;background:rgba(10,14,28,.55);display:grid;place-items:center;padding:16px}
+.ed-modal[hidden]{display:none}
+.ed-modal>div{width:min(640px,100%);background:#1b2440;border-radius:14px;padding:18px;display:grid;gap:12px}
+.ed-modal h3{margin:0;color:#fff;font:700 17px Inter,system-ui,sans-serif}
+.ed-modal p{margin:0;color:#aab3c9;font-size:13px}
+.ed-modal textarea{width:100%;height:260px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#0f1528;color:#e8ecf6;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px;resize:vertical}
+.ed-modal .row{display:flex;gap:8px;justify-content:flex-end}
+@media (prefers-reduced-motion:reduce){html.editing .blk,.ed-ph,.ed-toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<main id="canvas" class="canvas">
+
+  <section class="blk" data-block="header" data-name="Header">
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="#"><span class="logo-mark">P</span>The Purrloined Page</a>
+      <ul>
+        <li><a href="#cats">Cats</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#visit">Visit</a></li>
+      </ul>
+    </nav>
+  </section>
+
+  <section class="blk" data-block="hero" data-name="Hero">
+    <div class="panel hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Bookstore and cat cafe</div>
+        <h1>Books, coffee, and twelve cats who judge your reading choices.</h1>
+        <p>Secondhand novels, good espresso, and a lounge full of adoptable cats looking for their forever lap.</p>
+        <div class="ctas"><a class="btn" href="#contact">Book a cat lounge visit</a><a class="btn ghost" href="#menu">See the menu</a></div>
+      </div>
+      <div class="stack" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section class="blk" data-block="hours" data-name="Hours">
+    <div class="panel hours">
+      <h2>Hours</h2>
+      <div class="badge" data-runtime="open-badge"></div>
+      <table data-hours>
+        <tr data-day="1" data-open="8" data-close="18"><td>Monday</td><td>8 AM to 6 PM</td></tr>
+        <tr data-day="2" data-open="8" data-close="18"><td>Tuesday</td><td>8 AM to 6 PM</td></tr>
+        <tr data-day="3" data-open="8" data-close="18"><td>Wednesday</td><td>8 AM to 6 PM</td></tr>
+        <tr data-day="4" data-open="8" data-close="20"><td>Thursday</td><td>8 AM to 8 PM</td></tr>
+        <tr data-day="5" data-open="8" data-close="20"><td>Friday</td><td>8 AM to 8 PM</td></tr>
+        <tr data-day="6" data-open="9" data-close="20"><td>Saturday</td><td>9 AM to 8 PM</td></tr>
+        <tr data-day="0" data-open="10" data-close="16"><td>Sunday</td><td>10 AM to 4 PM</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="blk" data-block="cats" data-name="Cats" id="cats">
+    <div class="panel cats">
+      <div class="eyebrow">Meet the residents</div>
+      <h2>Up for adoption</h2>
+      <div class="grid">
+        <article class="cat"><div class="ph ph-1">Photo</div><div class="meta"><h3>Biscuit</h3><p>2 years. Sits on whatever you are reading.</p><span class="tag">Adoptable</span></div></article>
+        <article class="cat"><div class="ph ph-2">Photo</div><div class="meta"><h3>Ash</h3><p>5 years. Professional window watcher.</p><span class="tag">Adoptable</span></div></article>
+        <article class="cat"><div class="ph ph-3">Photo</div><div class="meta"><h3>Marzipan</h3><p>1 year. Fetches bottle caps, sometimes.</p><span class="tag">Adoptable</span></div></article>
+        <article class="cat"><div class="ph ph-4">Photo</div><div class="meta"><h3>Professor</h3><p>9 years. Lives here. Not for adoption.</p><span class="tag">Shop cat</span></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" data-block="menu" data-name="Menu" id="menu">
+    <div class="panel menu">
+      <h2>Coffee and treats</h2>
+      <ul>
+        <li><span>Espresso</span><span></span><span>$3.00</span></li>
+        <li><span>Oat latte</span><span></span><span>$5.25</span></li>
+        <li><span>Chai</span><span></span><span>$4.75</span></li>
+        <li><span>Hot chocolate</span><span></span><span>$4.50</span></li>
+        <li><span>Cardamom bun</span><span></span><span>$4.00</span></li>
+        <li><span>Lemon loaf</span><span></span><span>$3.75</span></li>
+        <li><span>Cat lounge, 1 hour</span><span></span><span>$12.00</span></li>
+        <li><span>Mystery book bundle</span><span></span><span>$10.00</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="blk" data-block="events" data-name="Events" id="events">
+    <div class="panel events">
+      <h2>This month</h2>
+      <ol>
+        <li><div class="date"><small>Dec</small><b>6</b></div><div><h3>Silent reading hour</h3><p>Phones off, books open, cats optional.</p></div></li>
+        <li><div class="date"><small>Dec</small><b>13</b></div><div><h3>Adoption open house</h3><p>Meet the cats and the shelter team.</p></div></li>
+        <li><div class="date"><small>Dec</small><b>20</b></div><div><h3>Mystery book swap</h3><p>Bring one wrapped, leave with one.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="blk" data-block="visit" data-name="Visit" id="visit">
+    <div class="panel visit">
+      <h2>Find us</h2>
+      <p>214 Larkspur Street, Riverside. Two blocks from the library.</p>
+      <div class="map" role="img" aria-label="Map placeholder"><small>Map goes here</small></div>
+    </div>
+  </section>
+
+  <section class="blk" data-block="quote" data-name="Review">
+    <div class="panel quote">
+      <blockquote>“I came in for a paperback and left with a cat. No regrets.”</blockquote>
+      <cite>Jordan, adopted Pickle in 2025</cite>
+    </div>
+  </section>
+
+  <section class="blk" data-block="contact" data-name="Call to action" id="contact">
+    <div class="panel cta">
+      <div><h2>Save a spot in the cat lounge</h2><p>Visits are limited to 8 guests at a time so the cats stay happy.</p></div>
+      <a class="btn" href="mailto:hello@example.com?subject=Cat%20lounge%20visit">Email to book</a>
+    </div>
+  </section>
+
+  <section class="blk" data-block="footer" data-name="Footer">
+    <footer class="foot">
+      <span>© <span data-runtime="year">2026</span> The Purrloined Page</span>
+      <span><a href="#">Instagram</a> · <a href="mailto:hello@example.com">hello@example.com</a></span>
+    </footer>
+  </section>
+
+</main>
+</div>
+
+<!-- The saved layout. Edit mode exports rewrite this block. x/w are in 12 columns, y/h in 24px rows. -->
+<script type="application/json" id="layout-data">
+{"v":1,"cols":12,"row":24,"gap":16,"mobile":null,"blocks":[
+ {"id":"header","x":0,"y":0,"w":12,"h":3,"locked":true},
+ {"id":"hero","x":0,"y":3,"w":8,"h":23},
+ {"id":"hours","x":8,"y":3,"w":4,"h":23},
+ {"id":"cats","x":0,"y":26,"w":12,"h":20},
+ {"id":"menu","x":0,"y":46,"w":7,"h":13},
+ {"id":"events","x":7,"y":46,"w":5,"h":13},
+ {"id":"visit","x":0,"y":59,"w":6,"h":16},
+ {"id":"quote","x":6,"y":59,"w":6,"h":16},
+ {"id":"contact","x":0,"y":75,"w":12,"h":6},
+ {"id":"footer","x":0,"y":81,"w":12,"h":3,"locked":true}
+]}
+</script>
+
+<!-- ======== LAYOUT RUNTIME (keep: it places the blocks and stacks them on phones) ======== -->
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const canvas = document.getElementById('canvas');
+  const BAKED = JSON.parse(document.getElementById('layout-data').textContent);
+  const PHONE_BELOW = 720;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const els = () => Array.from(canvas.children).filter(e => e.classList.contains('blk'));
+
+  function normalize(src) {
+    const L = Object.assign({ v: 1, cols: 12, row: 24, gap: 16, mobile: null, blocks: [] }, clone(src || {}));
+    const dom = els().map(e => e.dataset.block);
+    L.blocks = (Array.isArray(L.blocks) ? L.blocks : []).filter(b => b && dom.includes(b.id));
+    let bottom = L.blocks.reduce((m, b) => Math.max(m, (b.y | 0) + (b.h | 0)), 0);
+    for (const id of dom) if (!L.blocks.some(b => b.id === id)) { L.blocks.push({ id, x: 0, y: bottom, w: L.cols, h: 4 }); bottom += 4; }
+    for (const b of L.blocks) {
+      b.w = clamp(b.w | 0 || L.cols, 1, L.cols); b.x = clamp(b.x | 0, 0, L.cols - b.w);
+      b.y = Math.max(0, b.y | 0); b.h = Math.max(1, b.h | 0);
+    }
+    if (Array.isArray(L.mobile)) {
+      L.mobile = L.mobile.filter((id, i, a) => dom.includes(id) && a.indexOf(id) === i);
+      for (const id of dom) if (!L.mobile.includes(id)) L.mobile.push(id);
+    } else L.mobile = null;
+    return L;
+  }
+
+  const phoneOrder = L => L.mobile ? L.mobile.slice()
+    : L.blocks.slice().sort((a, b) => a.y - b.y || a.x - b.x).map(b => b.id);
+
+  const Base = window.Base = {
+    baked: BAKED, layout: normalize(BAKED), normalize, phoneOrder, overlaps, clamp,
+    positions: new Map(), metrics: {}, drag: null, phone: false, onRender: [], render
+  };
+
+  function render() {
+    const L = Base.layout, W = canvas.clientWidth, { gap, row, cols } = L;
+    const phone = W < PHONE_BELOW;
+    Base.phone = phone; root.classList.toggle('is-phone', phone);
+    const drag = Base.drag, pos = new Map();
+    const map = new Map(els().map(e => [e.dataset.block, e]));
+    const vis = L.blocks.filter(b => !b.hidden && !(phone && b.hidePhone));
+    const visIds = new Set(vis.map(b => b.id));
+    for (const [id, e] of map) e.style.display = visIds.has(id) ? '' : 'none';
+    let bottomPx = 0;
+
+    if (!phone) {
+      const colW = (W + gap) / cols;
+      // 1. size every block to its width, 2. read natural heights in one pass
+      for (const b of vis) { const e = map.get(b.id); e.style.width = (b.w * colW - gap) + 'px'; e.style.height = ''; e.dataset.w = b.w * colW < 560 ? 'narrow' : 'wide'; }
+      const nat = new Map(vis.map(b => [b.id, map.get(b.id).offsetHeight]));
+      const dragId = drag && drag.mode === 'move' ? drag.id : null;
+      const items = vis.map(b => ({ id: b.id, x: b.x, y: b.y, w: b.w, locked: !!b.locked,
+        h: Math.max(b.h, Math.ceil((nat.get(b.id) + gap) / row)) }));
+      // Higher blocks claim space first. The block being dragged wins ties, but never pushes a locked block.
+      items.sort((a, b) => a.y - b.y || (a.id === dragId ? -1 : b.id === dragId ? 1 : a.x - b.x));
+      if (dragId) {
+        let di = items.findIndex(i => i.id === dragId);
+        for (let i = di + 1; i < items.length; i++) {
+          const it = items[i];
+          if (it.locked && overlaps(it, items[di])) { items.splice(i, 1); items.splice(di, 0, it); di++; }
+        }
+      }
+      const out = [];
+      for (const it of items) {
+        let moved = true;
+        while (moved) { moved = false; for (const p of out) if (overlaps(it, p)) { it.y = p.y + p.h; moved = true; } }
+        out.push(it);
+      }
+      let bottom = 0;
+      for (const it of out) {
+        const e = map.get(it.id);
+        const p = { x: it.x, y: it.y, w: it.w, h: it.h, left: it.x * colW, top: it.y * row, width: it.w * colW - gap, height: it.h * row - gap };
+        pos.set(it.id, p); bottom = Math.max(bottom, it.y + it.h);
+        e.style.width = p.width + 'px'; e.style.height = p.height + 'px';
+        if (!(drag && drag.id === it.id && drag.mode === 'move')) { e.style.left = p.left + 'px'; e.style.top = p.top + 'px'; }
+      }
+      bottomPx = Math.max(0, bottom * row - gap);
+      Base.metrics = { colW, row, gap, cols, bottom, W };
+      canvas.style.setProperty('--colw', colW + 'px');
+    } else {
+      // Phones: one column, in the saved phone order (or top-to-bottom, left-to-right reading order).
+      const order = ((drag && drag.order) || phoneOrder(L)).filter(id => visIds.has(id));
+      for (const id of order) { const e = map.get(id); e.style.width = W + 'px'; e.style.height = ''; e.dataset.w = 'narrow'; }
+      const hs = order.map(id => map.get(id).offsetHeight);
+      let top = 0;
+      order.forEach((id, i) => {
+        const e = map.get(id), p = { index: i, left: 0, top, width: W, height: hs[i] };
+        pos.set(id, p);
+        e.style.height = hs[i] + 'px';
+        e.style.left = '0px';
+        if (!(drag && drag.id === id)) e.style.top = top + 'px';
+        top += hs[i] + gap;
+      });
+      bottomPx = Math.max(0, top - gap);
+      Base.metrics = { colW: W, row, gap, cols: 1, bottom: 0, W };
+    }
+    canvas.style.height = bottomPx + 'px';
+    canvas.style.setProperty('--row', row + 'px');
+    canvas.style.setProperty('--gap', gap + 'px');
+    Base.positions = pos;
+    for (const f of Base.onRender) f();
+  }
+
+  let raf = 0, lastW = -1;
+  Base.schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+  root.classList.add('js');
+  render();
+  new ResizeObserver(() => { if (canvas.clientWidth !== lastW) { lastW = canvas.clientWidth; Base.schedule(); } }).observe(canvas);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(Base.schedule);
+  addEventListener('load', Base.schedule);
+})();
+</script>
+
+<!-- ======== SITE EXTRAS (keep: open-now badge, footer year) ======== -->
+<script>
+(() => {
+  const now = new Date();
+  const row = document.querySelector('[data-hours] [data-day="' + now.getDay() + '"]');
+  const badge = document.querySelector('[data-runtime="open-badge"]');
+  if (row && badge) {
+    row.classList.add('today');
+    const h = now.getHours() + now.getMinutes() / 60;
+    const open = h >= +row.dataset.open && h < +row.dataset.close;
+    badge.textContent = open ? 'Open now' : 'Closed right now';
+    badge.classList.toggle('open', open);
+  }
+  const y = document.querySelector('[data-runtime="year"]');
+  if (y) y.textContent = now.getFullYear();
+})();
+</script>
+
+<!-- ======== EDIT MODE (removed on export) ======== -->
+<script data-editor>
+(() => {
+  'use strict';
+  const B = window.Base; if (!B) return;
+  const root = document.documentElement, canvas = document.getElementById('canvas');
+  const KEY = 'base-layout:' + location.pathname;
+  const TIP = 'base-layout-tip';
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  const $ = (s, r = document) => r.querySelector(s);
+  const blk = id => B.layout.blocks.find(b => b.id === id);
+  const elOf = id => canvas.querySelector(':scope > .blk[data-block="' + id + '"]');
+  const nameOf = id => (elOf(id) && elOf(id).dataset.name) || id;
+  const snap = () => JSON.stringify(B.layout);
+
+  // Restore the last saved draft from this browser.
+  const saved = store.get(KEY);
+  if (saved) { try { B.layout = B.normalize(JSON.parse(saved)); B.render(); } catch (e) {} }
+
+  const ICON = {
+    move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    unlock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>'
+  };
+
+  // ---------- UI ----------
+  const ui = document.createElement('div');
+  ui.id = 'ed-root'; ui.setAttribute('data-editor', '');
+  ui.innerHTML = `
+    <button class="ed-fab" data-act="enter" title="Edit layout (E)">${ICON.move}<span>Edit layout</span></button>
+    <div class="ed-bar" role="toolbar" aria-label="Edit mode">
+      <div class="ed-title"><i></i>Edit Mode</div>
+      <div class="ed-seg"><button data-act="pv-desktop" aria-pressed="true">Desktop</button><button data-act="pv-phone" aria-pressed="false">Phone</button></div>
+      <button data-act="undo" title="Undo (Ctrl+Z)">Undo</button>
+      <button data-act="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+      <button data-act="hidden-menu">Hidden <b data-n>0</b></button>
+      <span class="ed-sp"></span>
+      <button data-act="export-menu">Export</button>
+      <button data-act="revert" title="Undo everything since you opened edit mode">Revert</button>
+      <button class="pri" data-act="exit">Lock layout</button>
+    </div>
+    <div class="ed-pop" data-pop="hidden" hidden></div>
+    <div class="ed-pop" data-pop="export" hidden>
+      <button data-act="download">Download site (.html)</button>
+      <button data-act="copy-html">Copy site HTML</button>
+      <button data-act="copy-json">Copy layout JSON</button>
+      <button data-act="import">Import layout JSON</button>
+      <button data-act="reset">Reset to template default</button>
+      <p>Downloads keep your layout and remove this editor.</p>
+    </div>
+    <div class="ed-panel" aria-live="polite"></div>
+    <div class="ed-toast" role="status"></div>
+    <div class="ed-modal" hidden><div>
+      <h3 data-m-title></h3><p data-m-text></p>
+      <textarea spellcheck="false"></textarea>
+      <div class="row"><button data-act="m-cancel">Close</button><button class="pri" data-act="m-ok">Apply</button></div>
+    </div></div>`;
+  document.body.appendChild(ui);
+  const bar = $('.ed-bar', ui), panel = $('.ed-panel', ui), toastEl = $('.ed-toast', ui), modal = $('.ed-modal', ui);
+  const ph = document.createElement('div'); ph.className = 'ed-ph'; ph.setAttribute('data-editor', ''); ph.hidden = true;
+
+  let editing = false, sel = null, pvPhone = false, sessionStart = null, drag = null;
+  let hist = [snap()], hi = 0;
+
+  function toast(msg, ms = 2200) {
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('on'), ms);
+  }
+  function commit() {
+    const s = snap();
+    if (s !== hist[hi]) { hist = hist.slice(0, hi + 1); hist.push(s); if (hist.length > 150) hist.shift(); hi = hist.length - 1; }
+    store.set(KEY, s);
+    B.render(); refresh();
+  }
+  function load(json) { B.layout = B.normalize(JSON.parse(json)); B.render(); refresh(); }
+  // Write the resolved (pushed) rows back so the saved layout matches what you see.
+  function settle(id) {
+    if (!B.phone) {
+      B.drag = id ? { id, mode: 'move' } : null; B.render(); B.drag = null;
+      for (const [bid, p] of B.positions) { const b = blk(bid); if (b) b.y = p.y; }
+    }
+    commit();
+  }
+
+  // ---------- overlays ----------
+  function addOverlays() {
+    for (const el of canvas.querySelectorAll(':scope > .blk')) {
+      if ($(':scope > .ed-ov', el)) continue;
+      const ov = document.createElement('div');
+      ov.className = 'ed-ov'; ov.setAttribute('data-editor', '');
+      ov.innerHTML = `<span class="ed-grip" title="Drag to move">${ICON.move}</span>
+        <span class="ed-label"><span>${el.dataset.name || el.dataset.block}</span><small></small></span>
+        <button class="ed-lk" type="button" aria-label="Lock or unlock"></button><span class="ed-rs" title="Drag to resize"></span>`;
+      el.appendChild(ov);
+    }
+    canvas.appendChild(ph);
+  }
+  function removeOverlays() { canvas.querySelectorAll('.ed-ov').forEach(n => n.remove()); ph.remove(); }
+
+  function refresh() {
+    for (const b of B.layout.blocks) {
+      const el = elOf(b.id); if (!el) continue;
+      el.classList.toggle('locked', !!b.locked);
+      el.classList.toggle('sel', editing && b.id === sel);
+      const lk = $('.ed-lk', el); if (lk) { lk.innerHTML = b.locked ? ICON.lock : ICON.unlock; lk.title = b.locked ? 'Locked. Click to unlock.' : 'Click to lock in place'; }
+      const sm = $('.ed-label small', el), p = B.positions.get(b.id);
+      if (sm && p) sm.textContent = B.phone ? 'Phone slot ' + (p.index + 1) : `${p.w} col × ${p.h} rows · at ${p.x}, ${p.y}`;
+    }
+    const hidden = B.layout.blocks.filter(b => b.hidden || (B.phone && b.hidePhone));
+    $('[data-n]', bar).textContent = hidden.length;
+    $('[data-act="undo"]', bar).disabled = hi <= 0;
+    $('[data-act="redo"]', bar).disabled = hi >= hist.length - 1;
+    const real = !pvPhone && B.phone;
+    $('[data-act="pv-desktop"]', bar).setAttribute('aria-pressed', String(!B.phone));
+    $('[data-act="pv-phone"]', bar).setAttribute('aria-pressed', String(B.phone));
+    $('[data-act="pv-desktop"]', bar).disabled = real;
+    $('[data-act="pv-desktop"]', bar).title = real ? 'Your screen is phone-sized. Open on a wider screen to edit the desktop layout.' : '';
+    renderPanel();
+  }
+  B.onRender.push(() => { if (editing) { refresh(); placeholder(); } });
+
+  function renderPanel() {
+    const b = sel && blk(sel);
+    panel.classList.toggle('on', !!b && editing);
+    if (!b) return;
+    const p = B.positions.get(b.id);
+    const pos = p ? (B.phone ? `slot ${p.index + 1}` : `${p.w} wide · col ${p.x + 1}, row ${p.y + 1}`) : 'hidden';
+    const L = !!b.locked;
+    panel.innerHTML = `<span class="nm">${nameOf(b.id)}</span><span class="ps">${pos}</span>` +
+      (B.phone
+        ? `<span class="grp"><button data-act="m-up" ${L ? 'disabled' : ''}>Move up</button><button data-act="m-down" ${L ? 'disabled' : ''}>Move down</button></span>
+           <button data-act="phone-reset" ${B.layout.mobile ? '' : 'disabled'}>Use desktop order</button>`
+        : `<span class="grp"><button data-act="w-" aria-label="Narrower" ${L ? 'disabled' : ''}>−</button><button data-act="w+" aria-label="Wider" ${L ? 'disabled' : ''}>+</button></span>
+           <span class="grp"><button data-act="w-12" ${L ? 'disabled' : ''}>Full</button><button data-act="w-6" ${L ? 'disabled' : ''}>Half</button><button data-act="w-4" ${L ? 'disabled' : ''}>Third</button></span>
+           <button data-act="fit" ${L ? 'disabled' : ''} title="Shrink to fit its content">Fit height</button>`) +
+      `<button data-act="lock" aria-pressed="${L}">${L ? 'Locked' : 'Lock'}</button>
+       <button data-act="hide">Hide</button>
+       <button data-act="hide-phone" aria-pressed="${!!b.hidePhone}">Hide on phones</button>`;
+  }
+
+  function select(id) { sel = id; refresh(); }
+  function wiggle(el) { el.classList.remove('ed-wig'); void el.offsetWidth; el.classList.add('ed-wig'); setTimeout(() => el.classList.remove('ed-wig'), 600); }
+
+  // ---------- enter / exit ----------
+  function enter() {
+    if (editing) return;
+    editing = true; sessionStart = snap();
+    root.classList.add('editing'); addOverlays(); B.render(); refresh();
+    toast(matchMedia('(pointer:coarse)').matches ? 'Drag a block by its blue handle. Tap to select.' : 'Drag blocks to move them. Pull the corner to resize.');
+    store.set(TIP, '1');
+  }
+  function exit() {
+    if (!editing) return;
+    cancelDrag(); closePops();
+    editing = false; sel = null;
+    removeOverlays();
+    root.classList.remove('editing', 'pv-phone'); pvPhone = false;
+    store.set(KEY, snap());
+    canvas.querySelectorAll('.blk').forEach(el => el.classList.remove('sel'));
+    B.render(); panel.classList.remove('on');
+    toast('Layout locked and saved in this browser.');
+  }
+  function setPhonePreview(on) {
+    pvPhone = on; root.classList.toggle('pv-phone', on);
+    B.render(); refresh();
+  }
+
+  // ---------- popovers / modal ----------
+  function closePops() { ui.querySelectorAll('.ed-pop').forEach(p => p.hidden = true); }
+  function openPop(name, btn) {
+    const pop = $(`[data-pop="${name}"]`, ui), was = !pop.hidden;
+    closePops(); if (was) return;
+    if (name === 'hidden') {
+      const list = B.layout.blocks.filter(b => b.hidden || (B.phone && b.hidePhone));
+      pop.innerHTML = list.length
+        ? list.map(b => `<button data-act="unhide" data-id="${b.id}">Show ${nameOf(b.id)}${!b.hidden ? ' on phones' : ''}</button>`).join('')
+        : '<p>No hidden blocks. Select a block and press Hide to tuck it away here.</p>';
+    }
+    pop.hidden = false;
+    const r = btn.getBoundingClientRect();
+    pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left)) + 'px';
+  }
+  let modalOk = null;
+  function openModal(title, text, value, onOk) {
+    $('[data-m-title]', modal).textContent = title; $('[data-m-text]', modal).textContent = text;
+    const ta = $('textarea', modal); ta.value = value; ta.readOnly = !onOk;
+    $('[data-act="m-ok"]', modal).hidden = !onOk; modalOk = onOk;
+    modal.hidden = false; setTimeout(() => { ta.focus(); if (!onOk) ta.select(); }, 30);
+  }
+
+  // ---------- export ----------
+  function cleanLayout() {
+    const L = JSON.parse(snap());
+    L.blocks = L.blocks.map(b => { const o = { id: b.id, x: b.x, y: b.y, w: b.w, h: b.h }; if (b.locked) o.locked = true; if (b.hidden) o.hidden = true; if (b.hidePhone) o.hidePhone = true; return o; });
+    return L;
+  }
+  function layoutText() {
+    const L = cleanLayout();
+    return '\n{"v":' + L.v + ',"cols":' + L.cols + ',"row":' + L.row + ',"gap":' + L.gap + ',"mobile":' + JSON.stringify(L.mobile) + ',"blocks":[\n' +
+      L.blocks.map(b => ' ' + JSON.stringify(b)).join(',\n') + '\n]}\n';
+  }
+  function siteHTML() {
+    const doc = document.documentElement.cloneNode(true);
+    doc.querySelectorAll('[data-editor]').forEach(n => n.remove());
+    ['js', 'editing', 'is-phone', 'pv-phone'].forEach(c => doc.classList.remove(c));
+    if (!doc.className) doc.removeAttribute('class');
+    doc.querySelectorAll('#canvas, #canvas > .blk').forEach(n => { n.removeAttribute('style'); n.removeAttribute('data-w'); n.classList.remove('sel', 'locked', 'dragging', 'ed-wig'); });
+    doc.querySelectorAll('[data-runtime]').forEach(n => { n.textContent = n.dataset.runtime === 'year' ? String(new Date().getFullYear()) : ''; n.className = n.className.replace(/\bopen\b/, '').trim(); });
+    doc.querySelectorAll('tr.today').forEach(n => { n.classList.remove('today'); if (!n.className) n.removeAttribute('class'); });
+    doc.querySelector('#layout-data').textContent = layoutText();
+    return '<!doctype html>\n' + doc.outerHTML.replace(/\n{3,}/g, '\n\n') + '\n';
+  }
+  async function copy(text, what) {
+    try { await navigator.clipboard.writeText(text); toast(what + ' copied.'); }
+    catch (e) { openModal(what, 'Your browser blocked the clipboard. Select all and copy it from here.', text, null); }
+  }
+  function download() {
+    const blob = new Blob([siteHTML()], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'index.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Downloading index.html. If nothing happens, use Copy site HTML.', 3500);
+  }
+
+  // ---------- actions ----------
+  const ACT = {
+    enter, exit,
+    'pv-desktop': () => setPhonePreview(false), 'pv-phone': () => setPhonePreview(true),
+    undo() { if (hi > 0) { hi--; load(hist[hi]); store.set(KEY, hist[hi]); } },
+    redo() { if (hi < hist.length - 1) { hi++; load(hist[hi]); store.set(KEY, hist[hi]); } },
+    revert() { load(sessionStart); commit(); toast('Reverted to how it was when you opened edit mode.'); },
+    'hidden-menu': (btn) => openPop('hidden', btn), 'export-menu': (btn) => openPop('export', btn),
+    unhide(btn) {
+      const b = blk(btn.dataset.id); closePops(); if (!b) return;
+      if (b.hidden) { b.hidden = false; b.y = B.metrics.bottom || 0; } else b.hidePhone = false;
+      sel = b.id; settle(b.id); const el = elOf(b.id); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    },
+    download() { closePops(); download(); },
+    'copy-html'() { closePops(); copy(siteHTML(), 'Site HTML'); },
+    'copy-json'() { closePops(); copy(JSON.stringify(cleanLayout(), null, 1), 'Layout JSON'); },
+    import() {
+      closePops();
+      openModal('Import layout JSON', 'Paste a layout exported from this template.', '', (txt) => {
+        try { const L = JSON.parse(txt); if (!L || !Array.isArray(L.blocks)) throw 0; load(JSON.stringify(L)); commit(); toast('Layout imported.'); return true; }
+        catch (e) { toast('That does not look like a layout JSON.'); return false; }
+      });
+    },
+    reset() { closePops(); load(JSON.stringify(B.baked)); commit(); toast('Back to the template default. Undo if that was a mistake.', 3000); },
+    'm-cancel'() { modal.hidden = true; },
+    'm-ok'() { if (!modalOk || modalOk($('textarea', modal).value) !== false) modal.hidden = true; },
+    'w-'() { const b = blk(sel); if (b && b.w > 2) { b.w--; settle(b.id); } },
+    'w+'() { const b = blk(sel); if (b && b.w < B.layout.cols) { b.w++; b.x = Math.min(b.x, B.layout.cols - b.w); settle(b.id); } },
+    'w-12'() { setW(12); }, 'w-6'() { setW(6); }, 'w-4'() { setW(4); },
+    fit() { const b = blk(sel); if (b) { b.h = 1; settle(b.id); } },
+    lock() { const b = blk(sel); if (b) { b.locked = !b.locked; commit(); } },
+    hide() { const b = blk(sel); if (b) { b.hidden = true; sel = null; commit(); toast(nameOf(b.id) + ' hidden. Bring it back from Hidden.'); } },
+    'hide-phone'() { const b = blk(sel); if (b) { b.hidePhone = !b.hidePhone; if (B.phone && b.hidePhone) sel = null; commit(); } },
+    'm-up'() { movePhone(-1); }, 'm-down'() { movePhone(1); },
+    'phone-reset'() { B.layout.mobile = null; commit(); }
+  };
+  function setW(w) { const b = blk(sel); if (!b) return; b.w = Math.min(w, B.layout.cols); b.x = Math.min(b.x, B.layout.cols - b.w); settle(b.id); }
+  function movePhone(dir) {
+    const b = blk(sel); if (!b || b.locked) return;
+    const order = B.phoneOrder(B.layout), vis = order.filter(id => B.positions.has(id));
+    const i = vis.indexOf(b.id), j = i + dir; if (i < 0 || j < 0 || j >= vis.length) return;
+    const full = order.filter(id => id !== b.id);
+    const at = full.indexOf(vis[j]);
+    full.splice(dir < 0 ? at : at + 1, 0, b.id);
+    B.layout.mobile = full; commit();
+  }
+  ui.addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]'); if (!btn || btn.disabled) return;
+    const f = ACT[btn.dataset.act]; if (f) f(btn);
+  });
+  modal.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.ed-pop, [data-act$="-menu"]')) closePops(); }, true);
+
+  // ---------- dragging ----------
+  canvas.addEventListener('click', e => {
+    if (!editing) return;
+    const lk = e.target.closest('.ed-lk');
+    if (lk) { const id = lk.closest('.blk').dataset.block; const b = blk(id); b.locked = !b.locked; sel = id; commit(); return; }
+  });
+  canvas.addEventListener('pointerdown', e => {
+    if (!editing || e.button !== 0) return;
+    const ov = e.target.closest('.ed-ov');
+    if (!ov) { if (e.target === canvas) select(null); return; }
+    if (e.target.closest('.ed-lk')) return;
+    const el = ov.parentElement, id = el.dataset.block, b = blk(id);
+    select(id);
+    const isRs = !!e.target.closest('.ed-rs'), isGrip = !!e.target.closest('.ed-grip');
+    if (e.pointerType !== 'mouse' && !isRs && !isGrip) return; // touch: tap selects, swipe scrolls
+    if (b.locked) { wiggle(el); toast(nameOf(id) + ' is locked. Click its padlock to unlock.'); return; }
+    if (isRs && B.phone) return;
+    e.preventDefault();
+    const r = el.getBoundingClientRect();
+    drag = { id, el, ov, mode: isRs ? 'resize' : 'move', pid: e.pointerId, offX: e.clientX - r.left, offY: e.clientY - r.top,
+      sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, before: snap(), started: false };
+    try { ov.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    drag.cx = e.clientX; drag.cy = e.clientY;
+    if (!drag.started) {
+      if (Math.hypot(drag.cx - drag.sx, drag.cy - drag.sy) < 4) return;
+      drag.started = true;
+      drag.el.classList.add('dragging');
+      B.drag = { id: drag.id, mode: drag.mode, order: B.phone ? B.phoneOrder(B.layout) : null };
+      ph.hidden = false; autoScroll();
+    }
+    update();
+  });
+  addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pid) finish(); });
+  addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.pid) cancelDrag(); });
+
+  function update() {
+    const d = drag; if (!d || !d.started) return;
+    const cr = canvas.getBoundingClientRect(), M = B.metrics, L = B.layout, b = blk(d.id);
+    if (d.mode === 'move' && !B.phone) {
+      const left = B.clamp(d.cx - cr.left - d.offX, -20, cr.width - d.el.offsetWidth + 20), top = Math.max(-20, d.cy - cr.top - d.offY);
+      d.el.style.left = left + 'px'; d.el.style.top = top + 'px';
+      const nx = B.clamp(Math.round(left / M.colW), 0, L.cols - b.w), ny = Math.max(0, Math.round(top / M.row));
+      if (nx !== b.x || ny !== b.y) { b.x = nx; b.y = ny; B.render(); }
+    } else if (d.mode === 'move') {
+      const top = Math.max(-20, d.cy - cr.top - d.offY);
+      d.el.style.top = top + 'px';
+      const mid = top + d.el.offsetHeight / 2, order = B.drag.order;
+      const others = order.filter(id => id !== d.id && B.positions.has(id));
+      let idx = others.length;
+      for (let i = 0; i < others.length; i++) { const p = B.positions.get(others[i]); if (mid < p.top + p.height / 2) { idx = i; break; } }
+      const next = order.filter(id => id !== d.id);
+      if (idx < others.length) next.splice(next.indexOf(others[idx]), 0, d.id); else next.push(d.id);
+      if (next.join() !== order.join()) { B.drag.order = next; B.render(); }
+    } else {
+      const p = B.positions.get(d.id); if (!p) return;
+      const w = B.clamp(Math.round((d.cx - cr.left - p.left + M.gap) / M.colW), 2, L.cols - b.x);
+      const h = Math.max(1, Math.round((d.cy - cr.top - p.top + M.gap) / M.row));
+      if (w !== b.w || h !== b.h) { b.w = w; b.h = h; B.render(); }
+    }
+    placeholder();
+  }
+  function placeholder() {
+    if (!drag || !drag.started) { ph.hidden = true; return; }
+    const p = B.positions.get(drag.id); if (!p) return;
+    ph.hidden = false;
+    Object.assign(ph.style, { left: p.left + 'px', top: p.top + 'px', width: p.width + 'px', height: p.height + 'px' });
+  }
+  function autoScroll() {
+    if (!drag || !drag.started) return;
+    const edge = 70, y = drag.cy;
+    const v = y < edge + (editing ? 56 : 0) ? -Math.ceil((edge + 56 - y) / 5) : y > innerHeight - edge ? Math.ceil((y - innerHeight + edge) / 5) : 0;
+    if (v) { scrollBy(0, v); update(); }
+    requestAnimationFrame(autoScroll);
+  }
+  function finish() {
+    const d = drag; drag = null;
+    if (!d.started) return;
+    d.el.classList.remove('dragging'); ph.hidden = true;
+    if (B.phone && d.mode === 'move') { B.layout.mobile = B.drag.order.slice(); B.drag = null; commit(); }
+    else { B.drag = null; settle(d.id); }
+  }
+  function cancelDrag() {
+    if (!drag) return;
+    const d = drag; drag = null; B.drag = null; ph.hidden = true;
+    d.el.classList.remove('dragging');
+    if (d.started) load(d.before);
+  }
+
+  // ---------- keyboard ----------
+  addEventListener('keydown', e => {
+    const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if (!modal.hidden) { if (e.key === 'Escape') modal.hidden = true; return; }
+    if (typing) return;
+    if (!editing) { if ((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); enter(); } return; }
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? ACT.redo() : ACT.undo(); return; }
+    if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); ACT.redo(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (drag) cancelDrag(); else if (sel) select(null); else exit(); return; }
+    if ((e.key === 'e' || e.key === 'E') && !mod) { exit(); return; }
+    const b = sel && blk(sel); if (!b) return;
+    if (e.key === 'l' || e.key === 'L') { ACT.lock(); return; }
+    if (e.key === 'Delete' || e.key === 'Backspace' || e.key === 'h' || e.key === 'H') { e.preventDefault(); ACT.hide(); return; }
+    if (!/^Arrow/.test(e.key)) return;
+    e.preventDefault();
+    if (b.locked) { wiggle(elOf(b.id)); return; }
+    if (B.phone) { if (e.key === 'ArrowUp') movePhone(-1); if (e.key === 'ArrowDown') movePhone(1); return; }
+    const L = B.layout, p = B.positions.get(b.id);
+    if (e.shiftKey) {
+      if (e.key === 'ArrowLeft' && b.w > 2) b.w--;
+      if (e.key === 'ArrowRight' && b.x + b.w < L.cols) b.w++;
+      if (e.key === 'ArrowDown') b.h = (p ? p.h : b.h) + 1;
+      if (e.key === 'ArrowUp') b.h = Math.max(1, (p ? p.h : b.h) - 1);
+    } else {
+      if (e.key === 'ArrowLeft') b.x = Math.max(0, b.x - 1);
+      if (e.key === 'ArrowRight') b.x = Math.min(L.cols - b.w, b.x + 1);
+      if (e.key === 'ArrowDown') b.y = (p ? p.y : b.y) + 1;
+      if (e.key === 'ArrowUp' && p) {
+        // Hop over the block directly above instead of bumping into it.
+        let above = null;
+        for (const [id, q] of B.positions) if (id !== b.id && q.x < p.x + p.w && p.x < q.x + q.w && q.y + q.h === p.y) if (!above || q.y < above.y) above = q;
+        b.y = above ? above.y : Math.max(0, p.y - 1);
+      }
+    }
+    settle(b.id);
+  });
+
+  if (!store.get(TIP)) setTimeout(() => toast('This page is a template. Press Edit layout (or E) to rearrange it.', 5000), 900);
+})();
+</script>
+</body>
+</html>
