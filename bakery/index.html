@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <title>Rise &amp; Crumb</title>
 <meta name="description" content="A neighborhood bakery with a wood-fired oven. Sourdough, morning pastries, and pre-orders for pickup.">
 <meta name="theme-color" content="#fbf3e6">
@@ -373,37 +373,37 @@ html:not(.editing) .ed-toast{top:auto;bottom:80px}
       <div class="eyebrow">Out of the oven</div>
       <h2>Fresh today</h2>
       <div class="grid">
-        <article class="good" data-sellout="13">
+        <article class="good" data-sellout="13" data-icon="sourdough">
           <div class="tag"><span>$9</span></div>
           <svg viewBox="0 0 110 80" aria-hidden="true"><path d="M8 72 C8 18 102 18 102 72 Z" fill="#b8692c"/><path d="M20 58 C22 34 52 26 70 30" fill="none" stroke="#d9934d" stroke-width="8" stroke-linecap="round"/><path d="M30 50 Q55 34 82 46" fill="none" stroke="#f3dfba" stroke-width="4.5" stroke-linecap="round"/><path d="M38 62 Q58 50 78 58" fill="none" stroke="#f3dfba" stroke-width="3.5" stroke-linecap="round"/><g fill="#fff" opacity=".7"><circle cx="40" cy="36" r="1.6"/><circle cx="62" cy="31" r="1.3"/><circle cx="74" cy="40" r="1.5"/><circle cx="50" cy="44" r="1.1"/></g><rect x="4" y="70" width="102" height="4" rx="2" fill="#7c3f17" opacity=".25"/></svg>
           <h3>Country sourdough</h3><p>Three-day ferment, crackly crust.</p>
           <span class="sold">Sold out</span>
         </article>
-        <article class="good" data-sellout="11">
+        <article class="good" data-sellout="11" data-icon="baguette">
           <div class="tag"><span>$4</span></div>
           <svg viewBox="0 0 110 80" aria-hidden="true"><g transform="rotate(-16 55 42)"><rect x="2" y="30" width="106" height="24" rx="12" fill="#c27632"/><rect x="10" y="32" width="90" height="8" rx="4" fill="#dc9a55"/><g stroke="#f3dfba" stroke-width="3.5" stroke-linecap="round"><path d="M18 47 l12 -10"/><path d="M40 47 l12 -10"/><path d="M62 47 l12 -10"/><path d="M84 47 l12 -10"/></g></g></svg>
           <h3>Baguette</h3><p>Baked every morning, gone by eleven.</p>
           <span class="sold">Sold out</span>
         </article>
-        <article class="good" data-sellout="10">
+        <article class="good" data-sellout="10" data-icon="cinnamon roll">
           <div class="tag"><span>$5</span></div>
           <svg viewBox="0 0 110 80" aria-hidden="true"><circle cx="56" cy="42" r="30" fill="#d9a05b"/><circle cx="56" cy="42" r="30" fill="none" stroke="#b47a3a" stroke-width="3"/><path d="M55 42 a3 3 0 0 1 6 0 a6 6 0 0 1 -12 0 a9 9 0 0 1 18 0 a12 12 0 0 1 -24 0 a15 15 0 0 1 30 0 a18 18 0 0 1 -36 0 a21 21 0 0 1 42 0" fill="none" stroke="#8a4b23" stroke-width="3.5" stroke-linecap="round"/><path d="M34 30 q5 7 10 0 t10 0 t10 0 t10 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/></svg>
           <h3>Cinnamon roll</h3><p>Cream cheese icing, still warm at 8.</p>
           <span class="sold">Sold out</span>
         </article>
-        <article class="good" data-sellout="12">
+        <article class="good" data-sellout="12" data-icon="pain au chocolat">
           <div class="tag"><span>$4.50</span></div>
           <svg viewBox="0 0 110 80" aria-hidden="true"><rect x="12" y="38" width="10" height="16" rx="3" fill="#4a2a1a"/><rect x="88" y="38" width="10" height="16" rx="3" fill="#4a2a1a"/><rect x="18" y="24" width="74" height="40" rx="12" fill="#d48a42"/><rect x="24" y="27" width="62" height="10" rx="5" fill="#e8a862"/><g fill="none" stroke="#a65c22" stroke-width="2.5" stroke-linecap="round"><path d="M24 44 Q55 39 86 44"/><path d="M24 52 Q55 47 86 52"/><path d="M26 59 Q55 55 84 59"/></g></svg>
           <h3>Pain au chocolat</h3><p>Butter, dark chocolate, 27 layers.</p>
           <span class="sold">Sold out</span>
         </article>
-        <article class="good" data-sellout="24">
+        <article class="good" data-sellout="24" data-icon="cookie">
           <div class="tag"><span>$3.50</span></div>
           <svg viewBox="0 0 110 80" aria-hidden="true"><path d="M55 12 C74 11 86 26 85 42 C86 60 71 73 54 72 C36 73 24 58 25 42 C24 25 38 12 55 12 Z" fill="#d9a35e" stroke="#b07a3c" stroke-width="3"/><g fill="#4a2a1a"><rect x="40" y="26" width="8" height="7" rx="2.5" transform="rotate(14 44 29)"/><rect x="60" y="22" width="7" height="6" rx="2.5"/><rect x="66" y="40" width="8" height="7" rx="2.5" transform="rotate(-20 70 43)"/><rect x="45" y="46" width="7" height="7" rx="2.5"/><rect x="34" y="40" width="6" height="5" rx="2"/><rect x="56" y="58" width="8" height="6" rx="2.5" transform="rotate(25 60 61)"/><rect x="72" y="56" width="5" height="5" rx="2"/></g></svg>
           <h3>Big chocolate chip</h3><p>Brown butter, flaky salt, huge.</p>
           <span class="sold">Sold out</span>
         </article>
-        <article class="good" data-sellout="14">
+        <article class="good" data-sellout="14" data-icon="tart">
           <div class="tag"><span>$6</span></div>
           <svg viewBox="0 0 110 80" aria-hidden="true"><circle cx="55" cy="42" r="31" fill="#c98a45"/><circle cx="55" cy="42" r="22" fill="#c2324f"/><g fill="#e3ab63"><rect x="44" y="21" width="7" height="42" rx="2"/><rect x="59" y="21" width="7" height="42" rx="2"/><rect x="34" y="33" width="42" height="7" rx="2"/><rect x="34" y="47" width="42" height="7" rx="2"/></g><circle cx="55" cy="42" r="31" fill="none" stroke="#a96a2e" stroke-width="3" stroke-dasharray="4 3"/></svg>
           <h3>Raspberry tart</h3><p>Seasonal fruit on a butter crust.</p>
@@ -655,6 +655,52 @@ html:not(.editing) .ed-toast{top:auto;bottom:80px}
     document.querySelectorAll('.good[data-sellout]').forEach(g => g.classList.toggle('soldout', !!openToday && h >= +g.dataset.sellout));
   }
   soldOut();
+
+  // ---- Fresh today can come from the owner's Google Sheet (shared as "anyone with the link can view") ----
+  // Put the sheet's ID here. Leave it empty to use the items written in the page.
+  const MENU_SHEET = '1ER49eXLHYTigrryoNPAKTr3IN_D8B3q418U4nCEfHLE';
+  function csvRows(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  const hourOf = t => { const m = /^(\d{1,2})\s*(AM|PM)$/i.exec((t || '').trim()); if (!m) return 24; let h = +m[1] % 12; if (/pm/i.test(m[2])) h += 12; return h; };
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  async function loadMenu() {
+    const grid = document.querySelector('.goods .grid'); if (!MENU_SHEET || !grid) return;
+    if (!loadMenu.art) { loadMenu.art = {}; grid.querySelectorAll('.good[data-icon]').forEach(g => { loadMenu.art[g.dataset.icon] = g.querySelector('svg').outerHTML; }); }
+    const art = loadMenu.art;
+    try {
+      const url = 'https://docs.google.com/spreadsheets/d/' + MENU_SHEET + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent('Fresh today') + '&range=A5:G60&headers=1';
+      const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) return;
+      const rows = csvRows(await r.text());
+      const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+      const col = name => head.indexOf(name);
+      const C = { show: col('show on site'), item: col('item'), desc: col('description'), price: col('price'), sells: col('usually sells out'), out: col('sold out today?'), draw: col('drawing') };
+      if (C.item < 0 || C.price < 0) return;
+      const items = rows.filter(r => (r[C.item] || '').trim() && !/^no$/i.test((r[C.show] || '').trim()));
+      if (!items.length) return;
+      grid.innerHTML = items.map(r => {
+        const price = String(r[C.price] || '').trim().replace(/\.00$/, '');
+        const sell = /^yes$/i.test((r[C.out] || '').trim()) ? 0 : hourOf(r[C.sells]);
+        const icon = (r[C.draw] || '').trim().toLowerCase(), pic = art[icon] || '';
+        return '<article class="good" data-sellout="' + sell + '" data-icon="' + esc(icon) + '"><div class="tag"><span>' + esc(price.startsWith('$') || !price ? price : '$' + price) + '</span></div>' + pic +
+          '<h3>' + esc(r[C.item]) + '</h3><p>' + esc(r[C.desc] || '') + '</p><span class="sold">Sold out</span></article>';
+      }).join('');
+      soldOut();
+      if (window.Base) window.Base.schedule();
+    } catch (e) { /* Offline or the sheet is private: keep the items written in the page. */ }
+  }
+  loadMenu();
+  setInterval(loadMenu, 60000);
 
   // ---- Oven timer: a batch comes out every 45 minutes while the bakery is open ----
   const BREADS = ['Country sourdough', 'Butter croissants', 'Cinnamon rolls', 'Seeded rye', 'Baguettes', 'Chocolate chip cookies'];
