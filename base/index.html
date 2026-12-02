@@ -1013,7 +1013,9 @@ html:not(.editing) .ed-toast{top:auto;bottom:80px}
     doc.querySelectorAll('[data-runtime]').forEach(n => { n.textContent = n.dataset.runtime === 'year' ? String(new Date().getFullYear()) : ''; n.classList.remove('open', 'closed'); });
     doc.querySelectorAll('.in').forEach(n => n.classList.remove('in'));
     doc.querySelectorAll('canvas.px').forEach(n => { n.removeAttribute('width'); n.removeAttribute('height'); });
-    doc.querySelectorAll('tr.today').forEach(n => { n.classList.remove('today'); if (!n.className) n.removeAttribute('class'); });
+    doc.querySelectorAll('.today, .soldout, .ding').forEach(n => { n.classList.remove('today', 'soldout', 'ding'); if (!n.className) n.removeAttribute('class'); });
+    doc.querySelectorAll('canvas.flour').forEach(n => n.remove());
+    doc.querySelectorAll('.dial .prog').forEach(n => n.removeAttribute('style'));
     doc.querySelector('#layout-data').textContent = layoutText();
     return '<!doctype html>\n' + doc.outerHTML.replace(/\n{3,}/g, '\n\n') + '\n';
   }
