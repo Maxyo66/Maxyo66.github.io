@@ -163,6 +163,31 @@ a{color:var(--accent)}
 .motion .blk:not(.in) .paper{clip-path:inset(0 0 100% 0)}
 .motion .blk.in .paper{clip-path:inset(0 0 0 0)}
 
+.paper .qty{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-body)}
+.paper .qty button{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:700 1rem/1 var(--font-body);cursor:pointer;padding:0}
+.paper .qty button:hover{background:var(--dough)}
+.paper .qty output{min-width:20px;text-align:center;font:700 1rem var(--font-type)}
+.paper li{align-items:center;flex-wrap:wrap}
+.paper li .amt{min-width:62px;text-align:right}
+.paper li.has span:first-child{font-weight:700}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:2px dashed #cfc3b3;font-weight:700}
+.total b{font-size:1.35rem}
+.total.bump b{animation:bump .3s ease}
+@keyframes bump{50%{transform:scale(1.2)}}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:14px 0}
+.fields label{display:grid;gap:2px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fields .wide{grid-column:1/-1}
+.fields input,.fields select,.fields textarea{font:1rem var(--font-type);color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--ink);padding:6px 2px;border-radius:0;min-height:38px;width:100%}
+.fields textarea{resize:vertical;border:1.5px solid var(--ink);border-radius:4px}
+.fields input:focus,.fields select:focus,.fields textarea:focus{outline:2px solid var(--butter);outline-offset:2px}
+.paper .btns .btn{font-size:1rem;cursor:pointer}
+.paper .note.ok{color:#2f5a22;font-weight:700}
+.paper .note.err{color:var(--accent);font-weight:700}
+.blk[data-w="narrow"] .fields{grid-template-columns:1fr}
+.blk[data-w="narrow"] .paper li{display:grid;grid-template-columns:1fr auto auto;gap:8px}
+.blk[data-w="narrow"] .paper li span:nth-child(2){display:none}
+.blk[data-w="narrow"] .paper{padding:24px 18px 40px}
+
 /* ---- Review: on a gingham napkin ---- */
 .napkin{background-color:#fff;background-image:repeating-linear-gradient(0deg,rgba(214,69,107,.32) 0 18px,transparent 18px 36px),repeating-linear-gradient(90deg,rgba(214,69,107,.32) 0 18px,transparent 18px 36px);padding:26px;display:flex;align-items:center}
 .napkin figure{margin:0;background:var(--card);border-radius:14px;padding:26px 28px;box-shadow:0 8px 20px rgba(124,63,23,.2);transform:rotate(-1.2deg)}
@@ -406,18 +431,29 @@ html:not(.editing) .ed-toast{top:auto;bottom:80px}
 
   <section class="blk" data-block="preorder" data-name="Pre-order" id="preorder">
     <div class="panel receipt">
-      <div class="paper">
+      <form class="paper" name="preorder" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" data-order-form>
+        <input type="hidden" name="form-name" value="preorder">
+        <p hidden><label>Leave this empty <input name="bot-field"></label></p>
+        <input type="hidden" name="order" value="" data-order-summary>
         <h2>Pre-order for pickup</h2>
         <div class="sub">Order by 6 PM, pick up from 7 AM</div>
-        <ul>
-          <li><span>Sourdough loaf</span><span></span><span>$9.00</span></li>
-          <li><span>Half dozen cinnamon rolls</span><span></span><span>$27.00</span></li>
-          <li><span>Pastry box (8 pieces)</span><span></span><span>$32.00</span></li>
-          <li><span>Birthday cake, 2 days notice</span><span></span><span>from $45</span></li>
+        <ul class="lines">
+          <li data-price="9"><span>Sourdough loaf</span><span></span><span class="qty"><button type="button" data-q="-1" aria-label="One less sourdough loaf">−</button><output>0</output><button type="button" data-q="1" aria-label="One more sourdough loaf">+</button></span><span class="amt">$9.00</span></li>
+          <li data-price="27"><span>Half dozen cinnamon rolls</span><span></span><span class="qty"><button type="button" data-q="-1" aria-label="One less half dozen cinnamon rolls">−</button><output>0</output><button type="button" data-q="1" aria-label="One more half dozen cinnamon rolls">+</button></span><span class="amt">$27.00</span></li>
+          <li data-price="32"><span>Pastry box (8 pieces)</span><span></span><span class="qty"><button type="button" data-q="-1" aria-label="One less pastry box">−</button><output>0</output><button type="button" data-q="1" aria-label="One more pastry box">+</button></span><span class="amt">$32.00</span></li>
+          <li data-price="4"><span>Baguette</span><span></span><span class="qty"><button type="button" data-q="-1" aria-label="One less baguette">−</button><output>0</output><button type="button" data-q="1" aria-label="One more baguette">+</button></span><span class="amt">$4.00</span></li>
         </ul>
-        <p class="note">Thank you, neighbor! ✦ Come hungry.</p>
-        <div class="btns"><a class="btn" href="sms:+15555550123">Text an order</a><a class="btn ghost" href="mailto:hello@example.com?subject=Pre-order">Email us</a></div>
-      </div>
+        <div class="total"><span>Total, pay at pickup</span><b data-runtime="total">$0.00</b></div>
+        <div class="fields">
+          <label>Name<input name="name" autocomplete="name" required></label>
+          <label>Email or phone<input name="contact" autocomplete="email" required></label>
+          <label>Pickup day<input name="pickup-day" type="date" required></label>
+          <label>Pickup time<select name="pickup-time"><option>7:00 AM</option><option>8:00 AM</option><option selected>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option></select></label>
+          <label class="wide">Anything else? (cakes need 2 days notice)<textarea name="note" rows="2"></textarea></label>
+        </div>
+        <div class="btns"><button class="btn" type="submit">Send pre-order</button></div>
+        <p class="note" data-order-status role="status">Thank you, neighbor! ✦ Come hungry.</p>
+      </form>
     </div>
   </section>
 
@@ -457,10 +493,10 @@ html:not(.editing) .ed-toast{top:auto;bottom:80px}
  {"id":"timer","x":8,"y":6,"w":4,"h":23},
  {"id":"fresh","x":0,"y":29,"w":12,"h":16},
  {"id":"hours","x":0,"y":45,"w":5,"h":21},
- {"id":"preorder","x":5,"y":45,"w":7,"h":21},
- {"id":"review","x":0,"y":66,"w":6,"h":16},
- {"id":"visit","x":6,"y":66,"w":6,"h":16},
- {"id":"footer","x":0,"y":82,"w":12,"h":3,"locked":true}
+ {"id":"preorder","x":5,"y":45,"w":7,"h":34},
+ {"id":"review","x":0,"y":66,"w":5,"h":13},
+ {"id":"visit","x":0,"y":79,"w":12,"h":13},
+ {"id":"footer","x":0,"y":92,"w":12,"h":3,"locked":true}
 ]}
 </script>
 
@@ -704,6 +740,53 @@ html:not(.editing) .ed-toast{top:auto;bottom:80px}
       puff(e.clientX, e.clientY, e.pointerType === 'mouse' ? 24 : 16);
     }, { passive: true });
   }
+})();
+</script>
+
+<!-- ======== PRE-ORDER FORM (keep: running total, sends through Netlify Forms) ======== -->
+<script>
+(() => {
+  const form = document.querySelector('[data-order-form]'); if (!form) return;
+  const totalEl = form.querySelector('[data-runtime="total"]'), status = form.querySelector('[data-order-status]');
+  const summary = form.querySelector('[data-order-summary]'), day = form.querySelector('[name="pickup-day"]');
+  const money = n => '$' + n.toFixed(2);
+  const t = new Date(); t.setDate(t.getDate() + 1);
+  day.min = t.toISOString().slice(0, 10); if (!day.value) day.value = day.min;
+  function update() {
+    let total = 0; const items = [];
+    form.querySelectorAll('.lines li').forEach(li => {
+      const q = +li.querySelector('output').value, price = +li.dataset.price;
+      li.classList.toggle('has', q > 0);
+      if (q) { total += q * price; items.push(q + ' x ' + li.firstElementChild.textContent); }
+    });
+    totalEl.textContent = money(total);
+    summary.value = items.join(', ') + (items.length ? ' (' + money(total) + ')' : '');
+    return items.length;
+  }
+  form.addEventListener('click', e => {
+    const b = e.target.closest('[data-q]'); if (!b) return;
+    const out = b.parentElement.querySelector('output');
+    out.value = Math.max(0, Math.min(20, +out.value + +b.dataset.q));
+    update();
+    const tot = form.querySelector('.total'); tot.classList.remove('bump'); void tot.offsetWidth; tot.classList.add('bump');
+  });
+  function say(msg, cls) { status.textContent = msg; status.className = 'note ' + (cls || ''); }
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!update()) { say('Add at least one item with the + buttons.', 'err'); return; }
+    const btn = form.querySelector('[type="submit"]'); btn.disabled = true;
+    try {
+      const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() });
+      if (!r.ok) throw new Error(r.status);
+      say('Order sent! We will confirm by email or text.', 'ok'); form.reset(); form.querySelectorAll('output').forEach(o => o.value = 0); day.value = day.min; update();
+    } catch (err) {
+      // Not on Netlify (a preview or demo): show what would happen.
+      say('Demo only: on the real site this order lands in the owner\'s inbox (and buzzes their phone with the alert add-on).', 'ok');
+    }
+    btn.disabled = false;
+  });
+  form.querySelectorAll('output').forEach(o => o.value = 0);
+  update();
 })();
 </script>
 
