@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://maxyo66.goatcounter.com; connect-src 'self' https://maxyo66.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Websites by Max</title>
+<meta name="description" content="One-page websites for small businesses, with a little bit of motion that fits you. From $300, ready in about two weeks. Here's everything that's included.">
+<meta property="og:title" content="A website people remember, ready in about two weeks">
+<meta property="og:description" content="One-page websites for cafes, bakeries, shops, studios and local services. From $300. Here's everything that's included.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://maxyo66.github.io/hire/">
+<meta property="og:image" content="https://maxyo66.github.io/hire/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e9e2d4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --desk:#e9e2d4; --paper:#fffdf8; --ink:#1d1b18; --dim:#5d574e; --line:#e4dccd;
+  --accent:#d2532c; --accent-ink:#fff; --hi:#1f6f6b; --tape:#f6e3a1cc; --note:#fff2a8;
+  --display:"Fraunces",Georgia,serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --hand:"Caveat","Comic Sans MS",cursive; --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --desk:#17181b; --paper:#22231f; --ink:#f1ece2; --dim:#b3ab9e; --line:#3a3a34; --accent:#ff7a4f; --accent-ink:#1d1b18; --hi:#6fd0c8; --tape:#c9b56a99; --note:#4b4628; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --desk:#17181b; --paper:#22231f; --ink:#f1ece2; --dim:#b3ab9e; --line:#3a3a34; --accent:#ff7a4f; --accent-ink:#1d1b18; --hi:#6fd0c8; --tape:#c9b56a99; --note:#4b4628; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding:28px max(16px,env(safe-area-inset-left,0px)) 60px max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--hi);text-underline-offset:3px}
+.bar{max-width:860px;margin:0 auto 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-family:var(--mono);font-size:13px}
+.bar a.back{color:var(--dim);text-decoration:none}
+.bar a.back:hover{color:var(--ink)}
+.bar .sp{flex:1}
+.bar button{font:inherit;font-weight:700;letter-spacing:.04em;min-height:40px;padding:0 14px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer}
+.bar button:hover{background:var(--ink);color:var(--paper)}
+.sheet{position:relative;max-width:860px;margin:0 auto;background:var(--paper);padding:56px 60px 48px;border-radius:4px;
+  box-shadow:0 1px 0 #0000000d,0 18px 40px -18px #0000004d,0 2px 6px #00000014}
+.sheet::before{content:"";position:absolute;top:-12px;left:50%;width:130px;height:28px;margin-left:-65px;background:var(--tape);transform:rotate(-2deg);box-shadow:0 1px 2px #0000001a}
+.kicker{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{margin:10px 0 0;font-family:var(--display);font-weight:800;font-size:clamp(34px,6vw,56px);line-height:1.02;letter-spacing:-.02em;max-width:15ch}
+h1 .u{position:relative;white-space:nowrap}
+h1 .u svg{position:absolute;left:-2%;bottom:-.14em;width:104%;height:.32em;overflow:visible}
+h1 .u path{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:0}
+.motion h1 .u path{animation:draw 1.1s .5s cubic-bezier(.6,.1,.3,1) both}
+@keyframes draw{from{stroke-dashoffset:420}}
+.lede{margin:18px 0 0;font-size:19px;line-height:1.5;max-width:56ch;color:var(--dim)}
+.sig{font-family:var(--hand);font-size:24px;color:var(--ink);margin:4px 0 0}
+h2{margin:0 0 12px;font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.01em}
+h2 small{font-family:var(--hand);font-weight:700;font-size:24px;color:var(--accent);margin-left:6px;letter-spacing:0}
+section{margin-top:40px}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:start}
+ul.check{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ul.check li{position:relative;padding-left:34px;font-size:16px;line-height:1.45}
+ul.check li svg{position:absolute;left:0;top:1px;width:24px;height:24px}
+ul.check li svg path{fill:none;stroke:var(--hi);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.motion ul.check li svg path{stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset .45s cubic-bezier(.6,.1,.3,1)}
+.motion .in ul.check li svg path{stroke-dashoffset:0}
+ul.check li b{font-weight:600}
+.offer{position:relative;background:var(--note);padding:26px 24px 22px;transform:rotate(1.6deg);box-shadow:0 10px 22px -14px #00000066,0 1px 2px #0000001a}
+.offer::before{content:"";position:absolute;top:-10px;left:28px;width:84px;height:22px;background:var(--tape);transform:rotate(-4deg)}
+.offer .big{font-family:var(--display);font-weight:800;font-size:54px;line-height:1;letter-spacing:-.03em}
+.offer .was{font-family:var(--mono);font-size:15px;color:var(--dim);text-decoration:line-through;margin-left:8px}
+.offer p{margin:10px 0 0;font-size:15px;line-height:1.45}
+.offer .hand{font-family:var(--hand);font-size:23px;line-height:1.1;margin-top:12px}
+.spots{display:flex;gap:8px;margin-top:12px;align-items:center;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.spots i{width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;display:inline-block}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s}
+.steps li{position:relative;border:1.5px dashed var(--line);border-radius:10px;padding:16px 14px 14px;counter-increment:s;font-size:15px;line-height:1.45}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;margin-bottom:8px;border-radius:50%;background:var(--ink);color:var(--paper);font-family:var(--display);font-weight:800;font-size:18px}
+.steps li b{display:block;font-weight:600;margin-bottom:2px}
+.motion .steps li{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+.motion .in .steps li{opacity:1;transform:none}
+.motion .in .steps li:nth-child(2){transition-delay:.12s}.motion .in .steps li:nth-child(3){transition-delay:.24s}.motion .in .steps li:nth-child(4){transition-delay:.36s}
+table.cost{width:100%;border-collapse:collapse;font-size:15px}
+table.cost td{padding:9px 0;border-bottom:1px dotted var(--line);vertical-align:top}
+table.cost td:last-child{text-align:right;font-family:var(--mono);font-size:14px;white-space:nowrap;padding-left:12px}
+.note{margin:12px 0 0;font-size:14px;line-height:1.5;color:var(--dim)}
+.addons{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.addons li{border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:14px;line-height:1.3}
+.examples{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.examples a{display:block;color:var(--ink);text-decoration:none;background:var(--paper);padding:8px 8px 10px;box-shadow:0 8px 18px -12px #00000080,0 1px 2px #0000001f;transition:transform .2s}
+.examples a:nth-child(odd){transform:rotate(-1.5deg)}.examples a:nth-child(even){transform:rotate(1.2deg)}
+.examples a:hover,.examples a:focus-visible{transform:rotate(0) translateY(-3px)}
+.examples img{display:block;width:100%;aspect-ratio:800/520;object-fit:cover;background:var(--line)}
+.examples span{display:block;margin-top:8px;font-family:var(--hand);font-size:21px;line-height:1.05;text-align:center}
+.cta{margin-top:44px;padding-top:30px;border-top:2px solid var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.cta h2{margin:0}
+.cta .btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;background:var(--accent);color:var(--accent-ink);border-radius:999px;text-decoration:none;font-weight:700;font-size:16px;box-shadow:0 4px 0 var(--ink)}
+.cta .btn:hover{transform:translateY(1px);box-shadow:0 3px 0 var(--ink)}
+.cta .mail{font-family:var(--mono);font-size:14px;color:var(--dim)}
+.cta .mail a{color:var(--ink)}
+.foot{max-width:860px;margin:18px auto 0;font-family:var(--mono);font-size:12px;color:var(--dim);text-align:center}
+@media (max-width:760px){
+  .sheet{padding:40px 22px 32px}
+  .grid{grid-template-columns:1fr}
+  .offer{transform:rotate(.8deg);margin-top:6px}
+  .steps{grid-template-columns:1fr 1fr}
+  .examples{grid-template-columns:1fr 1fr}
+  .lede{font-size:17px}
+}
+@media (max-width:420px){.steps{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.examples a{transition:none}}
+@media print{
+  @page{size:letter;margin:.35in}
+  :root{--desk:#fff;--paper:#fff;--ink:#1d1b18;--dim:#4d483f;--line:#cfc6b4;--accent:#c4471f;--hi:#1f6f6b;--note:#fff2a8}
+  body{padding:0;font-size:12px;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar,.foot{display:none}
+  .sheet{max-width:none;padding:0;box-shadow:none;zoom:.93}
+  .sheet::before{display:none}
+  h1{font-size:30px;max-width:none}
+  .lede{font-size:13px;margin-top:8px}
+  .sig{font-size:19px}
+  section{margin-top:12px}
+  h2{font-size:18px;margin-bottom:8px}
+  h2 small{font-size:17px}
+  .grid{gap:20px}
+  ul.check{gap:3px} ul.check li{font-size:12px;padding-left:24px} ul.check li svg{width:17px;height:17px}
+  .offer{padding:16px 16px 14px} .offer .big{font-size:38px} .offer p{font-size:12px} .offer .hand{font-size:17px}
+  .steps{gap:8px} .steps li{font-size:11px;padding:7px 9px} .steps li::before{width:24px;height:24px;font-size:13px;margin-bottom:5px}
+  table.cost{font-size:12px} table.cost td{padding:5px 0} table.cost td:last-child{font-size:11px}
+  .note{font-size:11px;margin-top:6px}
+  .addons li{font-size:11px;padding:3px 9px}
+  .examples{gap:10px;max-width:4.6in} .examples a{padding:4px 4px 5px} .examples span{font-size:13px;margin-top:3px}
+  .examples a:nth-child(n){transform:none}
+  .cta{margin-top:12px;padding-top:10px}
+  .cta .btn{min-height:0;padding:8px 16px;font-size:13px;box-shadow:none}
+  .motion ul.check li svg path{stroke-dashoffset:0}
+  .motion .steps li{opacity:1;transform:none}
+  a{text-decoration:none}
+  .avoid{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="/">← Max’s portfolio</a>
+  <span class="sp"></span>
+  <button type="button" data-print>Print or save as PDF</button>
+  <button type="button" data-copy>Copy link</button>
+</div>
+
+<main class="sheet">
+  <p class="kicker">Websites for small businesses</p>
+  <h1>A website people <span class="u">remember<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13 C 40 5, 80 17, 120 9 S 180 7, 197 12"/></svg></span>, ready in about two weeks.</h1>
+  <p class="lede">I build one-page websites for small businesses: cafes, bakeries, shops, studios, local services. Each one has a little bit of motion that fits your business, so it feels like yours and not a template.</p>
+  <p class="sig">— Max</p>
+
+  <section class="grid" data-reveal>
+    <div>
+      <h2>What you get <small>from $300</small></h2>
+      <ul class="check">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 l5 5 L20 5"/></svg><span><b>One page, up to 8 sections.</b> About, menu or services, hours, location, photos, reviews, contact.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 l5 5 L20 5"/></svg><span><b>One signature animated touch</b> that fits what you do, like a bakery’s oven timer or a cafe’s wandering cats.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 l5 5 L20 5"/></svg><span><b>Looks right on phones,</b> where most of your visitors will be.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 l5 5 L20 5"/></svg><span><b>Your own web address</b> (yourbusiness.com), set up for you.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 l5 5 L20 5"/></svg><span><b>Shows up in Google</b> and looks good when someone shares it in a text.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 l5 5 L20 5"/></svg><span><b>One round of changes,</b> plus 30 days of fixes after launch.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 l5 5 L20 5"/></svg><span><b>A simple guide</b> to what you own and how to reach me.</span></li>
+      </ul>
+    </div>
+    <aside class="offer avoid">
+      <p class="kicker" style="color:var(--ink)">Intro offer</p>
+      <div><span class="big">$150</span><span class="was">$300</span></div>
+      <p>For my first 3 clients, in exchange for a short review and permission to show your site in my portfolio.</p>
+      <div class="spots" aria-label="3 intro spots"><i></i><i></i><i></i><span>3 spots</span></div>
+      <p class="hand">Same site, same care. You’re just helping me get started!</p>
+    </aside>
+  </section>
+
+  <section data-reveal class="avoid">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>A short chat</b>About your business and a few sites you like.</li>
+      <li><b>50% deposit</b>Then I build the first version and send you a link.</li>
+      <li><b>One round of changes</b>Tell me what to tweak, all in one list.</li>
+      <li><b>Go live</b>A 15-minute call to connect your web address. Then you’re live.</li>
+    </ol>
+  </section>
+
+  <section class="grid" data-reveal>
+    <div class="avoid">
+      <h2>After launch</h2>
+      <table class="cost">
+        <tr><td>Your web address (domain)</td><td>about $12 / year</td></tr>
+        <tr><td>Hosting</td><td>free</td></tr>
+        <tr><td>Accounts</td><td>in your name</td></tr>
+      </table>
+      <p class="note">You own everything, and the domain renews itself so it never lapses. Rather not deal with any of it? I can host it for you for about $50 a year, domain included.</p>
+    </div>
+    <div class="avoid">
+      <h2>Need more?</h2>
+      <ul class="addons">
+        <li>Online ordering</li><li>Pre-order form</li><li>Booking</li><li>Edit your own menu</li><li>Order alerts on your phone</li><li>Extra pages</li><li>Logo</li><li>Writing</li><li>Photos</li>
+      </ul>
+      <p class="note">Quoted separately, before I start. Fully custom animated sites start at $750.</p>
+    </div>
+  </section>
+
+  <section data-reveal class="avoid">
+    <h2>See examples</h2>
+    <div class="examples">
+      <a href="/bakery/" target="_blank" rel="noopener"><img src="bakery.jpg" alt="A bakery site with a brick oven and a next-batch timer" loading="lazy"><span>Bakery</span></a>
+      <a href="/base/" target="_blank" rel="noopener"><img src="cafe.jpg" alt="A bookstore cat cafe site with pixel cats" loading="lazy"><span>Cat cafe &amp; books</span></a>
+      <a href="/keep/" target="_blank" rel="noopener"><img src="../assets/ex-keep.jpg" alt="A pixel-art castle" loading="lazy"><span>Castle keep</span></a>
+      <a href="/zine/" target="_blank" rel="noopener"><img src="../assets/ex-zine.jpg" alt="A 90s web magazine" loading="lazy"><span>90s magazine</span></a>
+    </div>
+    <p class="note">More at <a href="https://maxyo66.github.io/#examples">maxyo66.github.io</a>.</p>
+  </section>
+
+  <div class="cta avoid">
+    <h2>Get in touch</h2>
+    <a class="btn" href="mailto:abyssalsharksgame@gmail.com?subject=Website%20build&amp;body=Hi%20Max!%20I%E2%80%99d%20like%20a%20site.%0A%0AMy%20business%3A%20%0ASites%20I%20like%3A%20%0AWhen%20I%20need%20it%3A%20">Email me about a site</a>
+    <span class="mail">or write to <a href="mailto:abyssalsharksgame@gmail.com?subject=Website%20build">abyssalsharksgame@gmail.com</a> with “Website build”</span>
+  </div>
+</main>
+<p class="foot">maxyo66.github.io/hire</p>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var secs = document.querySelectorAll('[data-reveal]');
+  if (!reduce && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('motion');
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in'); io.unobserve(e.target);
+        e.target.querySelectorAll('ul.check li svg path').forEach(function (p, i) { p.style.transitionDelay = (i * 0.09) + 's'; });
+      });
+    }, { threshold: 0.2 });
+    secs.forEach(function (s) { io.observe(s); });
+  } else secs.forEach(function (s) { s.classList.add('in'); });
+  window.addEventListener('beforeprint', function () { secs.forEach(function (s) { s.classList.add('in'); }); });
+
+  document.querySelector('[data-print]').addEventListener('click', function () { window.print(); });
+  var copy = document.querySelector('[data-copy]');
+  copy.addEventListener('click', function () {
+    var url = 'https://maxyo66.github.io/hire/';
+    var done = function () { copy.textContent = 'Copied!'; setTimeout(function () { copy.textContent = 'Copy link'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this link:', url); });
+    else prompt('Copy this link:', url);
+  });
+})();
+</script>
+<script data-goatcounter="https://maxyo66.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
