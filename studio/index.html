@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Halden Wren Architects</title>
+<meta name="description" content="A four-person architecture studio in Millbrook. New houses, additions and small public buildings, designed around the light on your lot.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap">
+<!--
+  PROFESSIONAL TEMPLATE: Halden Wren Architects (sample business)
+  ----------------------------------------------------------------
+  The idea: the site behaves like a set of drawings. Lines draw themselves in,
+  the hero house casts a real shadow for the visitor's time of day (drag the sun),
+  the floor plan builds up as you scroll, and the contact form fills a drawing title block.
+  Sound is off until the visitor turns it on (pencil scratch, paper taps).
+  To re-skin for a law, accounting or clinic practice: change the tokens in :root,
+  the hero drawing paths in #hero-svg, the PROJECTS list and the copy.
+-->
+<style>
+/* VOICE  occasion, but a professional one: calm, exact, a little playful in the details
+   IDEA   a set of architect's drawings: line work, dimension strings, a title block
+   PICTURE the hero elevation of a house that casts its shadow for the visitor's time of day
+   COLOUR white sheet, graphite ink, construction-line cobalt, sun yellow for light; night is a blueprint
+   TYPE   Archivo expanded for display, Archivo for text
+   LAYOUT title across the top with the intro beside it, drawing full width under; phone stacks title, drawing, controls */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1d38);
+  --bg2:light-dark(#f4f5f7,#132447);
+  --ink:light-dark(#16181b,#e9eef8);
+  --ink2:light-dark(#4c535b,#a9b6cf);
+  --line:light-dark(#d9dce1,#2a3d66);
+  --blue:light-dark(#2447d4,#8aa8ff);
+  --blue-wash:light-dark(#e6ebfc,#1b3160);
+  --sun:#f6bd2b;
+  --sun-ink:#1d1606;
+  --font:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gut:max(5vw,16px,env(safe-area-inset-left,0px));
+  --gutr:max(5vw,16px,env(safe-area-inset-right,0px));
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:650;letter-spacing:-.02em;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(38px,5.4vw,70px);max-width:13em}
+h2{font-size:clamp(30px,3.6vw,46px)}
+h3{font-size:21px;letter-spacing:-.01em}
+p{margin:0 0 1em}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:var(--gut);padding-right:var(--gutr)}
+.band.alt{background:var(--bg2)}
+.lede{font-size:19px;color:var(--ink2);max-width:34em}
+.small{font-size:14px;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:2px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font:600 16px/1 var(--font);font-stretch:105%;text-decoration:none;cursor:pointer;transition:transform .15s,background .2s,color .2s}
+.btn:hover{transform:translateY(-1px);background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:transparent;color:var(--blue);border-color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+/* drawing lines: JS adds .draw to animate, otherwise they show finished */
+.ln{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ln.b{stroke:var(--blue)}
+.ln.thin{stroke-width:1}
+.ln.heavy{stroke-width:6;stroke-linecap:square}
+.ln.dash{stroke-dasharray:6 6}
+.js .draw .ln:not(.dash){stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s cubic-bezier(.5,.1,.3,1) var(--d,0s)}
+.js .draw.done .ln:not(.dash){stroke-dashoffset:0}
+.js .draw .fade{opacity:0;transition:opacity .6s ease var(--d,0s)}
+.js .draw.done .fade{opacity:1}
+svg text{font-family:var(--font);fill:var(--ink2);font-size:14px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-left:var(--gut);padding-right:var(--gutr)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.mark{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:650;font-stretch:115%;font-size:18px;letter-spacing:-.01em;white-space:nowrap}
+.mark svg{width:28px;height:28px}
+.nav{display:flex;gap:22px;margin-left:auto}
+.nav a{color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}
+.nav a:hover{color:var(--blue)}
+.snd{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line);background:transparent;color:var(--ink2);font:500 14px var(--font);border-radius:2px;cursor:pointer;white-space:nowrap}
+.snd[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.snd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+.snd .w{opacity:.25}
+.snd[aria-pressed=true] .w{opacity:1}
+.top .btn{min-height:40px;padding:0 16px;font-size:15px}
+@media(max-width:980px){.nav{display:none}.top .wrap{gap:10px}.mark span{display:none}.snd{margin-left:auto}}
+@media(max-width:420px){.top .btn{padding:0 12px}}
+
+/* hero */
+.hero{padding-block:clamp(32px,5vw,64px) 0}
+.hero-head{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
+.hero-head .lede{margin-bottom:22px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.fig-hero{position:relative;margin-top:clamp(8px,1.5vw,16px);height:clamp(260px,min(46vw,calc(100svh - 380px)),540px);cursor:crosshair;touch-action:pan-y}
+.fig-hero svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#sun{cursor:grab;touch-action:none}
+#sun:active{cursor:grabbing}
+.xhair{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s}
+.fig-hero:hover .xhair{opacity:1}
+.xhair i{position:absolute;background:var(--blue);opacity:.45}
+.xhair .h{left:0;right:0;height:1px}
+.xhair .v{top:0;bottom:0;width:1px}
+.xhair b{position:absolute;font:500 12.5px/1 var(--font);color:var(--blue);background:var(--bg);padding:4px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sunbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-top:6px}
+.sunbar label{font-size:15px;font-weight:600;white-space:nowrap}
+.sunbar output{font-size:15px;color:var(--ink2)}
+.sunbar output b{color:var(--ink);font-variant-numeric:tabular-nums}
+.redraw{background:none;border:0;color:var(--blue);font:500 15px var(--font);cursor:pointer;min-height:40px;white-space:nowrap}
+.redraw:hover{text-decoration:underline}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--line),var(--sun) 50%,var(--line))}
+input[type=range]::-moz-range-track{height:2px;background:linear-gradient(90deg,var(--line),var(--sun) 50%,var(--line))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+.sunrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center}
+@media(max-width:760px){
+  .hero-head{grid-template-columns:minmax(0,1fr)}
+  .fig-hero{height:auto;aspect-ratio:780/440}
+  .sunbar{grid-template-columns:minmax(0,1fr)}
+  .sunrow{grid-template-columns:minmax(0,1fr)}
+  .redraw{justify-self:start;padding:0}
+}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-block:28px 8px}
+.facts div{border-left:1px solid var(--line);padding-left:16px}
+.facts b{display:block;font-size:clamp(26px,2.6vw,34px);font-stretch:112%;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.facts span{font-size:15px;color:var(--ink2)}
+@media(max-width:760px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* work */
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.ledger{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.ledger button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:14px;align-items:baseline;width:100%;padding:16px 4px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s,padding .25s}
+.ledger button:hover,.ledger button[aria-selected=true]{background:var(--blue-wash);padding-left:12px}
+.ledger button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.ledger .yr{color:var(--ink2);font-size:15px;font-variant-numeric:tabular-nums}
+.ledger .nm{font-weight:600;font-size:18px;font-stretch:108%}
+.ledger .nm small{display:block;font-weight:400;font-size:15px;color:var(--ink2);font-stretch:100%}
+.ledger .sz{font-size:15px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet{position:sticky;top:96px;border:1px solid var(--line);background:var(--bg)}
+.sheet .pic{aspect-ratio:400/260;border-bottom:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px}
+.sheet .pic svg{width:100%;height:100%;display:block}
+.sheet .pic .ln{stroke-width:2}
+.sheet .cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;padding:18px 20px}
+.sheet .cap h3{margin:0}
+.sheet .cap p{grid-column:1/-1;margin:0;color:var(--ink2)}
+.sheet .cap .sz{font-size:15px;color:var(--ink2);white-space:nowrap}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}.sheet{position:relative;top:0;order:-1}}
+
+/* process */
+.proc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,80px)}
+.plan-wrap{position:sticky;top:88px;height:calc(100svh - 120px);max-height:720px;display:flex;flex-direction:column}
+.plan{flex:1;position:relative;border:1px solid var(--line);background:var(--bg)}
+.plan svg{position:absolute;inset:0;width:100%;height:100%}
+.plan .ln{transition:none}
+.stage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px}
+.stage span{font-size:14px;color:var(--ink2);padding-top:8px;border-top:2px solid var(--line);transition:color .2s,border-color .2s}
+.stage span.on{color:var(--ink);border-color:var(--blue)}
+.steps{display:flex;flex-direction:column}
+.step{min-height:72svh;display:flex;flex-direction:column;justify-content:center;padding-block:24px;opacity:.4;transition:opacity .35s}
+.step.on{opacity:1}
+.step .when{font-size:15px;color:var(--blue);font-weight:600;margin-bottom:6px}
+.step p{color:var(--ink2);max-width:30em}
+.step:first-child{min-height:55svh;justify-content:flex-start;padding-top:0}
+@media(max-width:860px){
+  .proc{grid-template-columns:minmax(0,1fr);gap:0}
+  .plan-wrap{top:64px;height:44svh;z-index:2;background:var(--bg2);padding-block:8px}
+  .step{min-height:58svh}
+  .step:first-child{min-height:40svh;padding-top:24px}
+}
+
+/* studio */
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:36px}
+.who svg{width:88px;height:88px;display:block;margin-bottom:14px}
+.who h3{margin:0 0 2px}
+.who .role{font-size:15px;color:var(--blue);margin-bottom:8px}
+.who p{font-size:16px;color:var(--ink2)}
+.studio-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
+@media(max-width:900px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.team{grid-template-columns:minmax(0,1fr)}}
+
+/* fees */
+.fees{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.calc{border:1px solid var(--line);background:var(--bg);padding:24px}
+.calc label{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:16px}
+.calc label output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:14px 0 22px;padding-bottom:18px;border-bottom:1.5px solid var(--ink)}
+.total b{font-size:clamp(28px,3.4vw,40px);font-stretch:112%;font-weight:650;letter-spacing:-.02em;white-space:nowrap}
+.total span{color:var(--ink2);font-size:15px}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 0}
+.ph .n{font-weight:600;font-size:16px}
+.ph .amt{font-size:15px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dim{grid-column:1/-1;position:relative;height:22px}
+.dim i{position:absolute;left:0;top:10px;height:1.5px;background:var(--blue);width:var(--w,0%);transition:width .6s cubic-bezier(.5,.1,.3,1)}
+.dim i::before,.dim i::after{content:"";position:absolute;top:-6px;width:1.5px;height:13px;background:var(--blue);transform:skewX(-35deg)}
+.dim i::before{left:0}.dim i::after{right:0}
+.dim em{position:absolute;top:-2px;left:calc(var(--w,0%) + 10px);font-style:normal;font-size:14px;color:var(--blue);font-weight:600;white-space:nowrap;transition:left .6s cubic-bezier(.5,.1,.3,1)}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
+.notes div{border-top:1px solid var(--line);padding-top:12px}
+.notes b{display:block;font-size:17px}
+.notes span{font-size:15px;color:var(--ink2)}
+@media(max-width:860px){.fees{grid-template-columns:minmax(0,1fr)}}
+
+/* quote */
+.quote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;max-width:980px}
+.quote svg{width:clamp(64px,8vw,110px);height:auto}
+.quote blockquote{margin:0;font-size:clamp(22px,2.4vw,30px);line-height:1.35;font-stretch:104%;letter-spacing:-.01em}
+.quote cite{display:block;margin-top:16px;font-style:normal;font-size:16px;color:var(--ink2)}
+
+/* contact */
+.contact{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:start}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld.full{grid-column:1/-1}
+.fld label,.fld legend{font-size:15px;font-weight:600;padding:0}
+.fld input,.fld select,.fld textarea{font:16px/1.4 var(--font);color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:2px;padding:11px 12px;min-height:48px;width:100%}
+.fld textarea{min-height:110px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+fieldset.fld{border:0;margin:0;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;font-weight:500;cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:2px;font-size:15px;transition:all .15s}
+.chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.hp{position:absolute;left:-9999px}
+.send{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.tblock{position:sticky;top:96px;border:1.5px solid var(--ink);background:var(--bg);font-size:14px}
+.tblock .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--ink)}
+.tblock .r:last-child{border-bottom:0}
+.tblock .c{padding:8px 12px;min-height:54px}
+.tblock .c+.c{border-left:1px solid var(--ink)}
+.tblock .c.full{grid-column:1/-1}
+.tblock small{display:block;font-size:13px;color:var(--ink2)}
+.tblock b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere;min-height:1.4em}
+.tblock .firm{display:flex;align-items:center;gap:10px;font-weight:650;font-stretch:115%;font-size:17px}
+.tblock .firm svg{width:30px;height:30px}
+.tblock .empty{color:var(--ink2);font-weight:400}
+.sig{min-height:66px}
+.sig svg{width:150px;height:44px}
+.sig path{fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.sig.on path{transition:stroke-dashoffset 1.3s ease-in-out;stroke-dashoffset:0}
+.status{font-weight:600}
+.status.ok{color:var(--blue)}
+.msg{grid-column:1/-1;border-left:3px solid var(--blue);padding:10px 14px;background:var(--blue-wash);margin:0}
+@media(max-width:900px){.contact{grid-template-columns:minmax(0,1fr)}.tblock{position:relative;top:0}}
+@media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}}
+
+/* footer */
+.foot{background:var(--ink);color:var(--bg);padding-block:40px calc(28px + env(safe-area-inset-bottom,0px))}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:28px}
+.foot h3{font-size:22px;margin-bottom:8px}
+.foot p{margin:0;font-size:15px;color:color-mix(in srgb,var(--bg) 72%,var(--ink))}
+.foot a{color:var(--bg)}
+.foot b{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.foot .legal{grid-column:1/-1;border-top:1px solid color-mix(in srgb,var(--bg) 22%,var(--ink));padding-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;font-size:14px;color:color-mix(in srgb,var(--bg) 65%,var(--ink))}
+.foot .madeby{white-space:nowrap}
+@media(max-width:760px){.foot .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.foot .wrap>div:first-child{grid-column:1/-1}}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .draw .ln:not(.dash),.js .draw .fade,.dim i,.dim em,.sig.on path,.step{transition:none!important}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="Halden Wren Architects, home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path class="ln" d="M3 25 V12 L14 4 L25 12 V25 Z M3 25 H25"/><path class="ln b" d="M10 25 V16 H18 V25"/></svg>
+      <span>Halden Wren</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#work">Work</a><a href="#process">How we work</a><a href="#studio">Studio</a><a href="#fees">Fees</a><a href="#contact">Contact</a>
+    </nav>
+    <button class="snd" type="button" aria-pressed="false" data-sound>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8 H6 L10 4.5 V15.5 L6 12 H3 Z"/><path class="w" d="M13 7.2 Q15 10 13 12.8 M15.4 5.2 Q19 10 15.4 14.8"/></svg>
+      <span data-sound-label>Sound off</span>
+    </button>
+    <a class="btn" href="#contact">Book a site visit</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="band hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-head">
+        <h1 id="hero-title">We design houses around the light on your lot.</h1>
+        <div>
+          <p class="lede">Halden Wren is a four-person architecture studio in Millbrook. We do new houses, additions and the odd small library. Every project starts with a morning on your site, watching where the sun comes in.</p>
+          <div class="cta"><a class="btn" href="#contact">Book a site visit</a><a class="btn ghost" href="#work">See our work</a></div>
+        </div>
+      </div>
+
+      <div class="fig-hero" data-hero>
+        <svg id="hero-svg" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Line drawing of a gabled house with a low side wing and a tree. Its shadow moves with the time of day.">
+          <defs>
+            <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--blue);stroke-width:1.8"/></pattern>
+          </defs>
+          <g class="draw" id="hero-draw">
+            <path class="ln dash b fade" style="--d:2.2s;opacity:.55" d="M60 380 A440 330 0 0 1 940 380"/>
+            <rect class="fade" x="40" y="380" width="920" height="36" style="fill:var(--bg2);--d:.1s"/>
+            <g class="fade" style="--d:1.9s"><polygon id="shadow" points="" style="fill:url(#hatch);opacity:.75"/></g>
+            <path class="ln" style="--d:0s" d="M40 380 H960"/>
+            <!-- tree -->
+            <path class="ln" style="--d:.2s" d="M250 380 V300 M250 336 L226 314 M250 322 L274 300"/>
+            <path class="ln" style="--d:.35s" d="M250 196 C196 196 184 250 200 276 C178 300 206 334 238 322 C258 340 300 326 298 296 C324 278 312 226 286 220 C284 204 270 196 250 196 Z"/>
+            <!-- house -->
+            <path id="mass" d="M400 380 V250 L510 170 L620 250 V300 H770 V380 Z" style="fill:var(--bg)"/>
+            <path class="ln" style="--d:.5s;stroke-width:2.2" d="M400 380 V250 L510 170 L620 250 V380"/>
+            <path class="ln" style="--d:.8s;stroke-width:2.2" d="M388 258 L510 166 L632 258"/>
+            <path class="ln" style="--d:.95s;stroke-width:2.2" d="M620 300 H770 V380 M612 300 H778"/>
+            <rect class="win" x="425" y="270" width="70" height="90" style="fill:var(--sun);opacity:0"/>
+            <rect class="win" x="530" y="265" width="65" height="55" style="fill:var(--sun);opacity:0"/>
+            <rect class="win" x="700" y="318" width="50" height="34" style="fill:var(--sun);opacity:0"/>
+            <circle class="win" cx="510" cy="215" r="12" style="fill:var(--sun);opacity:0"/>
+            <path class="ln" style="--d:1.1s" d="M425 270 H495 V360 H425 Z M460 270 V360 M425 315 H495"/>
+            <path class="ln" style="--d:1.25s" d="M530 265 H595 V320 H530 Z M562 265 V320"/>
+            <circle class="ln" style="--d:1.35s" cx="510" cy="215" r="12"/>
+            <path class="ln" style="--d:1.45s" d="M645 380 V320 H680 V380 M672 352 V356"/>
+            <path class="ln" style="--d:1.55s" d="M700 318 H750 V352 H700 Z M725 318 V352"/>
+            <!-- dimensions -->
+            <g class="dims">
+              <path class="ln b thin" style="--d:1.7s" d="M400 392 V430 M620 392 V430 M770 392 V430 M400 422 H770 M394 428 L406 416 M614 428 L626 416 M764 428 L776 416"/>
+              <path class="ln b thin" style="--d:1.85s" d="M782 380 H832 M640 170 H832 M824 380 V170 M818 386 L830 374 M818 176 L830 164"/>
+              <text class="fade" style="--d:2s" x="510" y="414" text-anchor="middle">21'-5"</text>
+              <text class="fade" style="--d:2s" x="695" y="414" text-anchor="middle">14'-7"</text>
+              <text class="fade" style="--d:2.05s" x="846" y="280" text-anchor="start">20'-5"</text>
+              <text class="fade" style="--d:2.1s" x="60" y="400" text-anchor="start">East</text>
+              <text class="fade" style="--d:2.1s" x="940" y="400" text-anchor="end">West</text>
+            </g>
+            <circle id="moon" cx="860" cy="90" r="16" style="fill:none;stroke:var(--ink2);stroke-width:1.5;opacity:0"/>
+            <g id="sun" class="fade" style="--d:2.3s" tabindex="-1">
+              <circle r="34" style="fill:var(--sun);opacity:.18"/>
+              <circle r="17" style="fill:var(--sun);stroke:var(--sun-ink);stroke-width:1.5"/>
+            </g>
+          </g>
+        </svg>
+        <div class="xhair" aria-hidden="true"><i class="h"></i><i class="v"></i><b></b></div>
+      </div>
+
+      <div class="sunbar">
+        <label for="hour">Drag the sun, or set the time</label>
+        <div class="sunrow">
+          <input id="hour" type="range" min="5" max="22" step="0.25" value="15" aria-describedby="sun-out">
+          <output id="sun-out" for="hour" aria-live="polite"><b>3:00 PM</b> Afternoon sun from the west.</output>
+        </div>
+        <button class="redraw" type="button" data-redraw>Redraw</button>
+      </div>
+
+      <div class="facts">
+        <div><b>15 years</b><span>in practice, since 2011</span></div>
+        <div><b>8 a year</b><span>projects we take on, so a principal runs each one</span></div>
+        <div><b>64</b><span>houses and additions built</span></div>
+        <div><b>Free</b><span>first site visit, about two hours</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <h2 id="work-title">Recent work</h2>
+      <p class="lede">A few projects from the last five years. Pick one to see the front elevation.</p>
+      <div class="work">
+        <ul class="ledger" role="tablist" aria-label="Projects" data-ledger></ul>
+        <div class="sheet" role="tabpanel" aria-live="polite">
+          <div class="pic"><svg viewBox="0 0 400 260" aria-hidden="true"><g class="draw" data-pic></g></svg></div>
+          <div class="cap"><h3 data-cap-name></h3><span class="sz" data-cap-place></span><p data-cap-note></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="process" aria-labelledby="proc-title">
+    <div class="wrap">
+      <div class="proc" data-proc>
+        <div class="plan-wrap">
+          <div class="plan">
+            <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A floor plan that builds up in four stages as you scroll: the site, a sketch, the drawings and the finished rooms.">
+              <g data-stage="0">
+                <rect class="ln dash thin" x="40" y="40" width="520" height="500"/>
+                <path class="ln thin" d="M20 568 H580"/>
+                <path class="ln dash" style="stroke:var(--sun);stroke-width:2" d="M560 300 A260 200 0 0 1 40 300"/>
+                <circle class="ln" cx="110" cy="115" r="34"/>
+                <circle class="ln" cx="495" cy="490" r="26"/>
+                <path class="ln b" d="M510 120 L518 90 L526 120 L518 113 Z M518 90 V70"/>
+                <circle class="lbl" cx="300" cy="500" r="10" style="fill:var(--sun)"/>
+                <text class="lbl" x="300" y="590" text-anchor="middle">Orchard Lane</text>
+                <text class="lbl" x="518" y="62" text-anchor="middle" style="fill:var(--blue)">N</text>
+                <text class="lbl" x="300" y="528" text-anchor="middle">Midday sun</text>
+                <text class="lbl" x="110" y="168" text-anchor="middle">Old oak, keep</text>
+              </g>
+              <g data-stage="1">
+                <ellipse class="ln b" cx="225" cy="235" rx="70" ry="50"/>
+                <ellipse class="ln b" cx="375" cy="235" rx="60" ry="45"/>
+                <ellipse class="ln b" cx="225" cy="372" rx="66" ry="56"/>
+                <ellipse class="ln b" cx="378" cy="378" rx="76" ry="62"/>
+                <ellipse class="ln b" cx="300" cy="470" rx="44" ry="20"/>
+                <path class="ln b" d="M300 492 Q336 460 352 432 M344 438 L353 431 L354 443"/>
+                <g class="lbl tag2"><text x="225" y="240" text-anchor="middle">Bedroom</text><text x="375" y="240" text-anchor="middle">Study</text><text x="225" y="377" text-anchor="middle">Kitchen</text><text x="378" y="383" text-anchor="middle">Living, sunny</text><text x="300" y="475" text-anchor="middle">Porch</text></g>
+              </g>
+              <g data-stage="3" class="under">
+                <rect x="300" y="300" width="150" height="150" style="fill:var(--sun);opacity:.35"/>
+                <rect x="150" y="300" width="150" height="150" style="fill:var(--sun);opacity:.18"/>
+                <rect x="150" y="170" width="150" height="130" style="fill:var(--blue-wash)"/>
+                <rect x="300" y="170" width="150" height="130" style="fill:var(--blue-wash)"/>
+              </g>
+              <g data-stage="2">
+                <rect class="ln heavy" x="150" y="170" width="300" height="280"/>
+                <path class="ln heavy" d="M300 170 V280 M300 322 V450 M150 300 H210 M250 300 H450"/>
+                <g class="lbl"><rect x="338" y="444" width="94" height="12" style="fill:var(--bg)"/><rect x="144" y="328" width="12" height="64" style="fill:var(--bg)"/><rect x="188" y="164" width="74" height="12" style="fill:var(--bg)"/><rect x="444" y="198" width="12" height="64" style="fill:var(--bg)"/><rect x="278" y="444" width="44" height="12" style="fill:var(--bg)"/></g>
+                <path class="ln thin" d="M338 446 H432 M338 454 H432 M146 328 V392 M154 328 V392 M188 166 H262 M188 174 H262 M446 198 V262 M454 198 V262"/>
+                <path class="ln thin" d="M250 300 V260 M210 300 A40 40 0 0 1 250 260 M300 322 H342 M300 280 A42 42 0 0 1 342 322 M320 450 V410 M280 450 A40 40 0 0 1 320 410"/>
+                <path class="ln b thin" d="M150 135 H450 M146 139 L154 131 M446 139 L454 131 M150 142 V160 M450 142 V160 M488 170 V450 M484 174 L492 166 M484 454 L492 446 M462 170 H496 M462 450 H496"/>
+                <g class="lbl tag3"><text x="300" y="127" text-anchor="middle" style="fill:var(--blue)">32'-0"</text><text x="508" y="314" text-anchor="start" style="fill:var(--blue)">30'-0"</text>
+                <text x="225" y="232" text-anchor="middle">Bedroom</text><text x="225" y="250" text-anchor="middle" style="font-size:12.5px">14' x 13'</text>
+                <text x="375" y="232" text-anchor="middle">Study</text><text x="375" y="250" text-anchor="middle" style="font-size:12.5px">14' x 13'</text>
+                <text x="225" y="352" text-anchor="middle">Kitchen</text><text x="225" y="370" text-anchor="middle" style="font-size:12.5px">14' x 15'</text>
+                <text x="375" y="352" text-anchor="middle">Living</text><text x="375" y="370" text-anchor="middle" style="font-size:12.5px">14' x 15'</text></g>
+              </g>
+              <g data-stage="3">
+                <path class="ln thin" d="M168 186 H232 V270 H168 Z M168 204 H232"/>
+                <path class="ln thin" d="M392 186 H440 V210 H392 Z M406 222 A10 10 0 0 1 426 222"/>
+                <circle class="ln thin" cx="214" cy="404" r="22"/>
+                <path class="ln thin" d="M162 312 H288 V332 H162 Z"/>
+                <path class="ln thin" d="M326 322 H432 V352 H326 Z M326 322 V352"/>
+                <ellipse class="ln thin" cx="380" cy="398" rx="44" ry="26"/>
+                <path class="ln dash" style="stroke:var(--sun);stroke-width:2" d="M356 444 L324 380 M394 444 L362 380 M430 444 L398 380"/>
+              </g>
+            </svg>
+          </div>
+          <div class="stage" aria-hidden="true"><span>Site</span><span>Sketch</span><span>Drawings</span><span>Built</span></div>
+        </div>
+        <div class="steps">
+          <div class="step on">
+            <h2 id="proc-title">How a house gets made here</h2>
+            <p class="lede">Most houses take 10 to 14 months from our first visit to the day you move in. Scroll and the plan on the left builds up the way yours would.</p>
+          </div>
+          <div class="step" data-step="0">
+            <span class="when">Weeks 1 to 2</span>
+            <h3>A morning on your lot</h3>
+            <p>Before we draw anything, one of us spends a few hours on your site with you. We note where the sun comes up, which trees stay, where the neighbors can see in, and how you get to the front door now. This visit is free.</p>
+          </div>
+          <div class="step" data-step="1">
+            <span class="when">Weeks 3 to 8</span>
+            <h3>Rough sketches first</h3>
+            <p>We bring three or four loose layouts to the next meeting, drawn by hand, and we pick one together. Changing your mind is cheap at this point, so please do.</p>
+          </div>
+          <div class="step" data-step="2">
+            <span class="when">Months 3 to 6</span>
+            <h3>Drawings a builder can price</h3>
+            <p>Once the layout is settled we draw it properly: plans, sections, every window size, and the details your builder needs for a fixed price. We file the permit too.</p>
+          </div>
+          <div class="step" data-step="3">
+            <span class="when">Months 6 to 14</span>
+            <h3>We stay through the build</h3>
+            <p>We're on the job site every week. We answer the builder's questions and check the work against the drawings, so the house you get is the one we drew.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="studio" aria-labelledby="studio-title">
+    <div class="wrap">
+      <div class="studio-top">
+        <h2 id="studio-title">Four of us in one room above the hardware store</h2>
+        <p class="lede">We keep the studio small on purpose. You'll meet everyone who works on your house, and one of the two principals answers your calls from start to finish.</p>
+      </div>
+      <div class="team" data-team></div>
+    </div>
+  </section>
+
+  <section class="band" id="fees" aria-labelledby="fees-title">
+    <div class="wrap fees">
+      <div>
+        <h2 id="fees-title">What it costs</h2>
+        <p class="lede">On a house, our fee is usually 10 to 14 percent of what it costs to build. We bill at the end of each phase, and you can stop after any phase and keep the drawings.</p>
+        <div class="notes">
+          <div><b>Site visit</b><span>Free, about two hours on your lot.</span></div>
+          <div><b>Small jobs</b><span>$160 an hour for consults, porches and kitchen layouts.</span></div>
+          <div><b>Permit fees</b><span>Paid to the town, not to us. We'll tell you the amount early.</span></div>
+          <div><b>Changes</b><span>Free until the drawings phase. After that we quote first.</span></div>
+        </div>
+      </div>
+      <div class="calc">
+        <label for="budget">Your rough building budget <output data-budget-out>$550,000</output></label>
+        <input id="budget" type="range" min="150000" max="1500000" step="25000" value="550000">
+        <div class="total"><b data-fee-total>$55,000 to $77,000</b><span>our fee, roughly</span></div>
+        <div data-phases></div>
+        <p class="small" style="margin:12px 0 0">An estimate to help you plan. We give a fixed fee after the site visit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" aria-label="What a client said">
+    <div class="wrap">
+      <figure class="quote" style="margin:0">
+        <svg viewBox="0 0 110 80" aria-hidden="true"><path class="ln b" d="M6 74 V30 L40 6 L74 30 V74 Z"/><path class="ln" style="stroke:var(--sun);stroke-width:3" d="M84 18 L104 4 M88 34 L108 30 M84 50 L104 58"/></svg>
+        <div>
+          <blockquote>They spent a whole morning on our lot before they drew a single line. Our kitchen gets sun at breakfast now, which was the one thing I really asked for.</blockquote>
+          <cite>Marisa Kovach, Orchard Lane House, 2025</cite>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <h2 id="contact-title">Book a site visit</h2>
+      <p class="lede">Tell us a little about the project. Ellen or Sam will call you within two working days to pick a morning.</p>
+      <div class="contact">
+        <form name="site-visit" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" data-form>
+          <input type="hidden" name="form-name" value="site-visit">
+          <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+          <div class="fld"><label for="f-name">Your name</label><input id="f-name" name="name" required autocomplete="name" data-bind="client"></div>
+          <div class="fld"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
+          <div class="fld"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+          <div class="fld"><label for="f-addr">Where's the project?</label><input id="f-addr" name="address" autocomplete="street-address" placeholder="Street or town" data-bind="project"></div>
+          <fieldset class="fld full"><legend>What are you planning?</legend>
+            <div class="chips" data-bind-chips="type">
+              <label><input type="radio" name="type" value="New house"><span>New house</span></label>
+              <label><input type="radio" name="type" value="Addition"><span>Addition</span></label>
+              <label><input type="radio" name="type" value="Renovation"><span>Renovation</span></label>
+              <label><input type="radio" name="type" value="Shop or office"><span>Shop or office</span></label>
+              <label><input type="radio" name="type" value="Not sure yet"><span>Not sure yet</span></label>
+            </div>
+          </fieldset>
+          <div class="fld"><label for="f-budget">Building budget</label>
+            <select id="f-budget" name="budget" data-bind="budget"><option value="">Pick a range</option><option>Under $150,000</option><option>$150,000 to $400,000</option><option>$400,000 to $800,000</option><option>Over $800,000</option><option>Still working it out</option></select></div>
+          <div class="fld"><label for="f-when">When would you like to start?</label>
+            <select id="f-when" name="start" data-bind="start"><option value="">Pick one</option><option>This season</option><option>In 6 months</option><option>Next year</option><option>Just exploring</option></select></div>
+          <div class="fld full"><label for="f-notes">Anything else we should know?</label><textarea id="f-notes" name="notes" placeholder="The lot, the house you have now, how many people live there"></textarea></div>
+          <div class="send"><button class="btn" type="submit">Send to the studio</button><span class="small">We reply to every message.</span></div>
+        </form>
+
+        <aside class="tblock" aria-label="Your project, as a drawing title block">
+          <div class="r"><div class="c full firm"><svg viewBox="0 0 28 28" aria-hidden="true"><path class="ln" d="M3 25 V12 L14 4 L25 12 V25 Z M3 25 H25"/><path class="ln b" d="M10 25 V16 H18 V25"/></svg>Halden Wren Architects</div></div>
+          <div class="r"><div class="c full"><small>Project</small><b data-out="project"><span class="empty">Your project</span></b></div></div>
+          <div class="r"><div class="c"><small>Client</small><b data-out="client"><span class="empty">Your name</span></b></div><div class="c"><small>Type</small><b data-out="type"><span class="empty">Not picked</span></b></div></div>
+          <div class="r"><div class="c"><small>Budget</small><b data-out="budget"><span class="empty">Not picked</span></b></div><div class="c"><small>Start</small><b data-out="start"><span class="empty">Not picked</span></b></div></div>
+          <div class="r"><div class="c"><small>Date</small><b data-today></b></div><div class="c"><small>Sheet</small><b>A-000, site visit</b></div></div>
+          <div class="r"><div class="c"><small>Status</small><b class="status" data-status>Draft</b></div><div class="c sig" data-sig><small>Checked by</small><svg viewBox="0 0 150 44" aria-hidden="true"><path pathLength="1" d="M6 32 C12 8 22 6 22 24 C22 36 30 36 34 22 C38 10 44 12 44 26 C44 34 50 34 56 22 M60 30 C64 14 70 16 70 28 C76 18 84 18 82 30 M88 28 C96 8 104 10 102 26 C100 36 112 34 120 22 C126 14 134 18 142 16"/></svg></div></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot band" style="padding-block:44px calc(28px + env(safe-area-inset-bottom,0px))">
+  <div class="wrap">
+    <div><h3>Halden Wren Architects</h3><p>Licensed in Ohio and Pennsylvania. Members of the American Institute of Architects.</p></div>
+    <div><b>Studio</b><p>212 Mill Street, second floor<br>Millbrook, OH 44101</p></div>
+    <div><b>Call or write</b><p>(555) 014-2290<br><a href="mailto:studio@example.com">studio@example.com</a></p></div>
+    <div><b>Hours</b><p>Monday to Friday<br>8:30 AM to 5:30 PM</p></div>
+    <div class="legal"><span>© <span data-year>2026</span> Halden Wren Architects. A sample business: names, projects and the quote are made up.</span><a class="madeby" href="https://maxyo66.github.io/hire/" rel="noopener">Site by Max</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- sound: pencil scratch and paper taps, made with Web Audio, off by default ---------- */
+const S={on:false,ctx:null};
+function audio(){
+  if(S.ctx) return S.ctx;
+  const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+  const c=new AC(), len=c.sampleRate*2, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+  S.buf=buf;
+  const src=c.createBufferSource(); src.buffer=buf; src.loop=true;
+  const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=3600; bp.Q.value=.9;
+  const hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1400;
+  const g=c.createGain(); g.gain.value=0;
+  src.connect(bp).connect(hp).connect(g).connect(c.destination); src.start();
+  S.ctx=c; S.g=g; S.bp=bp; return c;
+}
+function scratch(dur,level=.12){
+  if(!S.on||!audio()) return;
+  const c=S.ctx,t=c.currentTime,g=S.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t);
+  for(let x=0;x<dur;x+=.035){ g.linearRampToValueAtTime(level*(.25+.75*Math.random())*(Math.random()<.12?.15:1),t+x+.03); }
+  g.setTargetAtTime(0,t+dur,.05);
+  S.bp.frequency.setValueAtTime(3000+Math.random()*1400,t);
+}
+let nudgeT=0;
+function nudge(level){
+  if(!S.on||!audio()) return;
+  const c=S.ctx,t=c.currentTime,g=S.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t);
+  g.linearRampToValueAtTime(clamp(level,0,.16)*(.6+.4*Math.random()),t+.03); g.setTargetAtTime(0,t+.06,.06);
+}
+function tap(freq=1100,vol=.22){
+  if(!S.on||!audio()) return;
+  const c=S.ctx,t=c.currentTime,src=c.createBufferSource(); src.buffer=S.buf;
+  const f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq; f.Q.value=2.5;
+  const g=c.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+  src.connect(f).connect(g).connect(c.destination); src.start(t,Math.random()); src.stop(t+.06);
+}
+const sndBtn=$('[data-sound]'), sndLbl=$('[data-sound-label]');
+function setSound(on){ S.on=on; sndBtn.setAttribute('aria-pressed',on); sndLbl.textContent=on?'Sound on':'Sound off'; store.set('hw-sound',on?'1':'0'); }
+sndBtn.addEventListener('click',()=>{ setSound(!S.on); if(S.on){ const c=audio(); c&&c.resume&&c.resume(); tap(1300,.3); } });
+if(store.get('hw-sound')==='1'){ setSound(true); addEventListener('pointerdown',()=>{const c=audio(); c&&c.resume&&c.resume()},{once:true}); }
+
+/* ---------- draw-on helper ---------- */
+function prep(g){ $$('.ln',g).forEach(p=>p.setAttribute('pathLength','1')); }
+function play(g,soundDur){
+  if(reduce){ g.classList.add('done'); return; }
+  g.classList.remove('done'); void g.getBoundingClientRect();
+  requestAnimationFrame(()=>{ g.classList.add('done'); if(soundDur) scratch(soundDur); });
+}
+
+/* ---------- hero: sun, shadow, crosshair ---------- */
+const heroG=$('#hero-draw'); prep(heroG);
+const hsvg=$('#hero-svg'), sun=$('#sun'), shadow=$('#shadow'), moon=$('#moon'), wins=$$('.win'), hour=$('#hour'), out=$('#sun-out');
+const SIL=[[400,380],[400,250],[510,170],[620,250],[620,300],[770,300],[770,380]];
+const CX=500,CY=380,RX=440,RY=330;
+function fmt(h){ const H=Math.floor(h), m=Math.round((h-H)*60), ap=H>=12?'PM':'AM', h12=((H+11)%12)+1; return h12+':'+String(m).padStart(2,'0')+' '+ap; }
+function setHour(h,quiet){
+  const t=(h-6)/14, day=t>=0&&t<=1;
+  if(day){
+    const a=Math.PI*(1-t), sx=CX+RX*Math.cos(a), sy=CY-RY*Math.sin(a);
+    sun.setAttribute('transform',`translate(${sx.toFixed(1)} ${sy.toFixed(1)})`); sun.style.visibility='visible';
+    const r=clamp((510-sx)/Math.max(30,CY-sy),-3.2,3.2);
+    shadow.setAttribute('points',SIL.map(([x,y])=>{const hgt=CY-y;return (x+hgt*r).toFixed(1)+','+(CY+hgt*.15).toFixed(1)}).join(' '));
+    shadow.style.opacity=(.35+.45*Math.sin(Math.PI*t)).toFixed(2);
+  } else { sun.style.visibility='hidden'; shadow.setAttribute('points',''); }
+  const dusk=day?clamp(1-Math.min(t,1-t)/.08):1;
+  wins.forEach(w=>w.style.opacity=(dusk*.85).toFixed(2));
+  moon.style.opacity=day?0:.8;
+  const desc=!day?'After dark, lights on inside.':t<.15?'Low sun from the east, long shadows.':t<.42?'Morning light on the front windows.':t<.58?'Midday, short shadows.':t<.86?'Afternoon sun from the west.':'Evening, long shadows and the lights coming on.';
+  out.innerHTML='<b>'+fmt(h)+'</b> '+desc;
+  if(!quiet) tap(day?900+t*700:600,.12);
+}
+let last=-1;
+function fromSlider(){ const h=+hour.value; setHour(h,h===last); last=h; }
+hour.addEventListener('input',fromSlider);
+const now=new Date(); hour.value=clamp(Math.round((now.getHours()+now.getMinutes()/60)*4)/4,5,22); last=+hour.value; setHour(last,true);
+function svgPt(e){ const p=hsvg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(hsvg.getScreenCTM().inverse()); }
+let dragging=false;
+sun.addEventListener('pointerdown',e=>{dragging=true;sun.setPointerCapture(e.pointerId);e.preventDefault();});
+sun.addEventListener('pointermove',e=>{
+  if(!dragging) return; const p=svgPt(e);
+  const a=Math.atan2((CY-p.y)/RY,(p.x-CX)/RX), t=clamp(1-clamp(a,0,Math.PI)/Math.PI);
+  const h=Math.round((6+t*14)*4)/4; if(h!==+hour.value){ hour.value=h; fromSlider(); }
+});
+['pointerup','pointercancel'].forEach(ev=>sun.addEventListener(ev,()=>dragging=false));
+// crosshair with feet-and-inches readout (scale: 370px = 36 ft)
+const fig=$('[data-hero]'), xh=$('.xhair',fig), xb=$('b',xh), xH=$('.h',xh), xV=$('.v',xh);
+const ftin=v=>{const neg=v<0;v=Math.abs(v);let f=Math.floor(v),i=Math.round((v-f)*12);if(i===12){f++;i=0}return (neg?'-':'')+f+"'-"+i+'"'};
+fig.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse') return;
+  const b=fig.getBoundingClientRect(), x=e.clientX-b.left, y=e.clientY-b.top, p=svgPt(e);
+  xH.style.top=y+'px'; xV.style.left=x+'px';
+  xb.textContent=ftin((p.x-400)/(370/36))+' , '+ftin((380-p.y)/(370/36));
+  xb.style.left=Math.min(x+10,b.width-130)+'px'; xb.style.top=Math.max(y-28,0)+'px';
+});
+function fitHero(){ hsvg.setAttribute('viewBox',innerWidth<=760?'110 30 780 440':'0 0 1000 460'); }
+fitHero(); addEventListener('resize',fitHero);
+$('[data-redraw]').addEventListener('click',()=>play(heroG,2.4));
+const heroIO=new IntersectionObserver(es=>{ if(es[0].isIntersecting){ play(heroG,2.4); heroIO.disconnect(); } });
+heroIO.observe(fig);
+
+/* ---------- work ledger ---------- */
+const PROJECTS=[
+  {y:2025,n:'Orchard Lane House',k:'New house',p:'Millbrook',s:'2,400 sq ft',note:'A family of five on a narrow lot with one big oak. The kitchen faces east so breakfast gets the morning sun.',
+   d:'M20 220 H380|M120 220 V140 L190 90 L260 140 V220|M112 146 L190 86 L268 146|M260 170 H330 V220 M254 170 H336|M140 150 H175 V200 H140 Z M157 150 V200|M210 150 H240 V178 H210 Z|M285 220 V185 H303 V220|M80 220 V182 M80 140 C58 140 54 166 64 176 C70 190 94 190 98 176 C108 166 102 140 80 140 Z'},
+  {y:2024,n:'Kestrel Street Addition',k:'Kitchen and studio addition',p:'Millbrook',s:'680 sq ft',note:'A glass-walled kitchen and painting studio added to the back of a 1920s house without touching the front.',
+   d:'M20 220 H380|M70 220 V120 H190 V220|M60 120 L130 80 L200 120|M90 140 H112 V170 H90 Z M150 140 H172 V170 H150 Z M90 182 H112 V212 H90 Z|M190 220 V150 H330 V220 M184 150 H336|M215 158 V220 M245 158 V220 M275 158 V220 M305 158 V220'},
+  {y:2023,n:'Fenwick Branch Library',k:'Renovation',p:'Fenwick',s:'9,800 sq ft',note:'We opened up the roof with a row of north-facing skylights. The reading room no longer needs lights on during the day.',
+   d:'M20 220 H380|M40 220 V140 H360 V220|M40 140 L80 106 V140 L120 106 V140 L160 106 V140 L200 106 V140 L240 106 V140 L280 106 V140 L320 106 V140 L360 106 V140|M70 220 V160 M110 220 V160 M150 220 V160 M250 220 V160 M290 220 V160 M330 220 V160|M180 220 V168 H220 V220'},
+  {y:2022,n:'Two Barns',k:'Barn conversion',p:'Ashby',s:'3,100 sq ft',note:'Two 1890s hay barns joined by a glass link. One holds the bedrooms, the other one big room.',
+   d:'M20 220 H380|M40 220 V150 L58 114 L100 94 L142 114 L160 150 V220|M240 220 V150 L258 114 L300 94 L342 114 L360 150 V220|M160 172 H240 M180 172 V220 M200 172 V220 M220 172 V220|M80 220 V170 H120 V220 M80 170 L120 220 M120 170 L80 220|M280 150 H320 V190 H280 Z M300 150 V190'},
+  {y:2021,n:'Lakeview Dental',k:'Clinic fit-out',p:'Millbrook',s:'2,200 sq ft',note:'A dental office in an old storefront. Patients wait by the front window instead of in a back room.',
+   d:'M20 220 H380|M50 220 V100 H350 V220 M44 100 H356|M70 220 V140 H330 V220|M70 180 H330 M135 140 V220 M200 140 V220 M265 140 V220|M60 140 L80 124 H320 L340 140|M150 112 H250'}
+];
+const ledger=$('[data-ledger]'), pic=$('[data-pic]');
+ledger.innerHTML=PROJECTS.map((p,i)=>`<li><button role="tab" id="pj${i}" aria-selected="${i===0}" data-i="${i}"><span class="yr">${p.y}</span><span class="nm">${p.n}<small>${p.k}, ${p.p}</small></span><span class="sz">${p.s}</span></button></li>`).join('');
+let cur=-1;
+function showProject(i,sound){
+  if(i===cur) return; cur=i; const p=PROJECTS[i];
+  $$('button',ledger).forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));
+  pic.innerHTML=p.d.split('|').map((d,j)=>`<path class="ln${j===0?' b':''}" style="--d:${(j*.12).toFixed(2)}s" d="${d}"/>`).join('');
+  prep(pic); play(pic,sound?1:0);
+  $('[data-cap-name]').textContent=p.n; $('[data-cap-place]').textContent=p.s; $('[data-cap-note]').textContent=p.note;
+}
+ledger.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&matchMedia('(hover:hover)').matches){ if(+b.dataset.i!==cur) tap(1500,.15); showProject(+b.dataset.i,true);}});
+ledger.addEventListener('click',e=>{const b=e.target.closest('button');if(b){tap(1500,.15);showProject(+b.dataset.i,true);}});
+ledger.addEventListener('keydown',e=>{ if(!/Arrow(Up|Down)/.test(e.key)) return; e.preventDefault(); const n=(cur+(e.key==='ArrowDown'?1:-1)+PROJECTS.length)%PROJECTS.length; $('#pj'+n).focus(); tap(1500,.15); showProject(n,true); });
+showProject(0,false);
+
+/* ---------- process: the plan draws itself as you scroll ---------- */
+const proc=$('[data-proc]'), stageEls=$$('[data-stage]',proc), steps=$$('[data-step]',proc), stageLbl=$$('.stage span',proc);
+const groups=[0,1,2,3].map(k=>{
+  const els=stageEls.filter(g=>g.dataset.stage==k), lines=els.flatMap(g=>$$('.ln',g)), lbls=els.flatMap(g=>[...$$('.lbl',g),...(g.classList.contains('under')?[g]:[])]);
+  lines.forEach(l=>{ l.setAttribute('pathLength','1'); if(!l.classList.contains('dash')) l.style.strokeDasharray='1'; });
+  return {lines,lbls};
+});
+let lastInk=0;
+function onScroll(){
+  const r=proc.getBoundingClientRect(), vh=innerHeight;
+  const p=clamp((vh*.55-r.top)/(r.height-vh*.35))*1.05;
+  let ink=0;
+  groups.forEach((g,k)=>{
+    const s=clamp(p*4-k-.15);
+    g.lines.forEach((l,j)=>{ const loc=clamp(s*1.6-(j/g.lines.length)*.6); ink+=loc;
+      if(l.classList.contains('dash')) l.style.opacity=loc; else l.style.strokeDashoffset=(1-loc).toFixed(3); });
+    g.lbls.forEach(el=>el.style.opacity=clamp((s-.55)*3).toFixed(2));
+  });
+  // sketch bubbles fade back once the real walls arrive
+  const s2=clamp(p*4-2-.15); groups[1].lines.forEach(l=>l.style.opacity=(1-s2*.75).toFixed(2));
+  $$('.tag2',proc).forEach(t=>t.style.opacity=Math.min(+t.style.opacity||0,1-clamp(s2*2)));
+  const active=clamp(Math.floor(p*4-.15),-1,3);
+  steps.forEach((st,k)=>st.classList.toggle('on',k===active));
+  $('.step:not([data-step])',proc).classList.toggle('on',active<0);
+  stageLbl.forEach((sp,k)=>sp.classList.toggle('on',k<=active));
+  const dInk=Math.abs(ink-lastInk); lastInk=ink; if(dInk>.05) nudge(dInk*.04);
+}
+let ticking=false;
+addEventListener('scroll',()=>{ if(!ticking){ ticking=true; requestAnimationFrame(()=>{ onScroll(); ticking=false; }); } },{passive:true});
+addEventListener('resize',onScroll); onScroll();
+
+/* ---------- studio ---------- */
+const TEAM=[
+  {n:'Ellen Halden',r:'Principal, AIA',b:'Started the studio in 2011 after nine years drawing hospitals in Cleveland. Does every first site visit herself.',i:'EH'},
+  {n:'Sam Wren',r:'Principal',b:'Grew up in a house his father built. Runs construction visits and knows most of the builders in the county by name.',i:'SW'},
+  {n:'Priya Natarajan',r:'Project architect',b:'Draws the permit sets and keeps the details honest. Ask her about windows if you have an hour.',i:'PN'},
+  {n:'Theo Brandt',r:'Drafting and models',b:'Builds the cardboard models we bring to the second meeting. Most clients keep them.',i:'TB'}
+];
+$('[data-team]').innerHTML=TEAM.map((t,k)=>`<div class="who"><svg viewBox="0 0 88 88" aria-hidden="true"><rect class="ln thin" x="1" y="1" width="86" height="86" style="stroke:var(--line)"/><path class="ln ${k%2?'b':''}" d="M14 74 V40 L44 18 L74 40 V74 Z"/><text x="44" y="62" text-anchor="middle" style="font-size:20px;font-weight:600;fill:var(--ink);font-stretch:115%">${t.i}</text></svg><h3>${t.n}</h3><div class="role">${t.r}</div><p>${t.b}</p></div>`).join('');
+
+/* ---------- fees calculator ---------- */
+const PHASES=[['Schematic design',15],['Design development',20],['Construction drawings and permit',40],['Construction visits',25]];
+const budget=$('#budget'), money=v=>'$'+(Math.round(v/500)*500).toLocaleString('en-US');
+$('[data-phases]').innerHTML=PHASES.map(([n,pc])=>`<div class="ph"><span class="n">${n}</span><span class="amt" data-amt></span><div class="dim"><i style="--w:${pc*2}%"></i><em style="--w:${pc*2}%">${pc}%</em></div></div>`).join('');
+function fees(){
+  const b=+budget.value, lo=b*.10, hi=b*.14;
+  $('[data-budget-out]').textContent=money(b);
+  $('[data-fee-total]').textContent=money(lo)+' to '+money(hi);
+  $$('[data-amt]').forEach((el,k)=>el.textContent=money(lo*PHASES[k][1]/100)+' to '+money(hi*PHASES[k][1]/100));
+}
+let lastB=+budget.value;
+budget.addEventListener('input',()=>{ fees(); if(+budget.value!==lastB){ tap(800+(+budget.value/1500000)*900,.1); lastB=+budget.value; } });
+fees();
+
+/* ---------- contact: live title block ---------- */
+const form=$('[data-form]'), today=new Date();
+$('[data-today]').textContent=today.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+$('[data-year]').textContent=today.getFullYear();
+const outs={}; $$('[data-out]').forEach(el=>outs[el.dataset.out]=el);
+const blanks={project:'Your project',client:'Your name',type:'Not picked',budget:'Not picked',start:'Not picked'};
+function put(k,v){ const el=outs[k]; if(!el) return; el.textContent=''; if(v&&v.trim()) el.textContent=v.trim(); else { const s=document.createElement('span'); s.className='empty'; s.textContent=blanks[k]; el.append(s); } }
+$$('[data-bind]',form).forEach(inp=>{ const k=inp.dataset.bind; const f=()=>put(k,inp.value); inp.addEventListener('input',f); inp.addEventListener('change',()=>{f();tap(1200,.1);}); });
+$$('input[name=type]',form).forEach(r=>r.addEventListener('change',()=>{ put('type',r.value); tap(1300,.18); }));
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!form.reportValidity()) return;
+  const status=$('[data-status]'), sig=$('[data-sig]'), btn=$('button[type=submit]',form);
+  btn.disabled=true; status.textContent='Sending';
+  let sent=false;
+  try{ const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()}); sent=r.ok&&/netlify/i.test(r.headers.get('server')||''); }catch(err){}
+  sig.classList.remove('on'); void sig.offsetWidth; sig.classList.add('on'); scratch(1.3,.14);
+  status.textContent=sent?'Received':'Received (demo)'; status.classList.add('ok');
+  const first=($('#f-name').value.trim().split(/\s+/)[0])||'there';
+  $$('.msg',form).forEach(m=>m.remove());
+  const m=document.createElement('p'); m.className='msg';
+  m.textContent=sent?`Thanks, ${first}. Ellen or Sam will call you within two working days to pick a morning for the visit.`
+    :`Thanks, ${first}. This is a demo, so nothing was sent. On the live site this goes straight to the studio's inbox.`;
+  form.append(m); btn.disabled=false;
+});
+}
+</script>
+</body>
+</html>
