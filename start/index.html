@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<meta name="robots" content="noindex">
+<title>Let's Build Your Site</title>
+<meta name="description" content="Tell Max about your business so he can start on your website.">
+<meta property="og:title" content="Let's build your site">
+<meta property="og:description" content="A few questions about your business, so your website can start. Takes about 10 minutes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://maxyo66.github.io/start/">
+<meta property="og:image" content="https://maxyo66.github.io/start/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e9e2d4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --desk:#e9e2d4; --paper:#fffdf8; --ink:#1d1b18; --dim:#5d574e; --line:#e4dccd; --field:#fff;
+  --accent:#d2532c; --accent-ink:#fff; --hi:#1f6f6b; --tape:#f6e3a1cc; --note:#fff2a8;
+  --display:"Fraunces",Georgia,serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --hand:"Caveat","Comic Sans MS",cursive; --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --desk:#17181b; --paper:#22231f; --ink:#f1ece2; --dim:#b3ab9e; --line:#3a3a34; --field:#1a1b18; --accent:#ff7a4f; --accent-ink:#1d1b18; --hi:#6fd0c8; --tape:#c9b56a99; --note:#4b4628; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --desk:#17181b; --paper:#22231f; --ink:#f1ece2; --dim:#b3ab9e; --line:#3a3a34; --field:#1a1b18; --accent:#ff7a4f; --accent-ink:#1d1b18; --hi:#6fd0c8; --tape:#c9b56a99; --note:#4b4628; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding:0 max(16px,env(safe-area-inset-left,0px)) 60px max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--hi);text-underline-offset:3px}
+.progress{position:sticky;top:0;z-index:5;max-width:860px;margin:0 auto;padding:16px 0 12px;background:var(--desk);display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.progress .track{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.progress .fill{display:block;height:100%;width:0;background:var(--hi);border-radius:99px;transition:width .4s cubic-bezier(.3,.8,.3,1)}
+.progress a{color:var(--dim);text-decoration:none}
+.sheet{position:relative;max-width:860px;margin:12px auto 0;background:var(--paper);padding:56px 60px 48px;border-radius:4px;
+  box-shadow:0 1px 0 #0000000d,0 18px 40px -18px #0000004d,0 2px 6px #00000014}
+.sheet::before{content:"";position:absolute;top:-12px;left:50%;width:130px;height:28px;margin-left:-65px;background:var(--tape);transform:rotate(-2deg);box-shadow:0 1px 2px #0000001a}
+.kicker{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{margin:10px 0 0;font-family:var(--display);font-weight:800;font-size:clamp(34px,6vw,52px);line-height:1.04;letter-spacing:-.02em}
+.lede{margin:16px 0 0;font-size:18px;line-height:1.5;max-width:58ch;color:var(--dim)}
+.tip{display:inline-block;margin-top:14px;font-family:var(--hand);font-size:23px;line-height:1.15;color:var(--ink);background:var(--note);padding:6px 14px;transform:rotate(-1deg)}
+fieldset{border:0;margin:44px 0 0;padding:0;min-width:0}
+legend{display:flex;align-items:center;gap:12px;padding:0;margin-bottom:6px;font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.01em}
+legend .n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:17px;flex:none;transition:background .3s}
+fieldset.done legend .n{background:var(--hi)}
+.why{margin:0 0 16px;color:var(--dim);font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.wide{grid-column:1/-1}
+label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+label.f small,.group small{font-weight:400;color:var(--dim);font-size:13px}
+.req{color:var(--accent)}
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+textarea{resize:vertical;min-height:84px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hi);box-shadow:0 0 0 3px color-mix(in srgb,var(--hi) 22%,transparent)}
+.group{display:grid;gap:8px}
+.group>span{font-weight:600;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:14px;background:var(--field);transition:background .15s,border-color .15s,color .15s,transform .15s}
+.chips label:hover span{border-color:var(--dim)}
+.chips input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chips input:checked+span::before{content:"✓"}
+.chips input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--hi) 45%,transparent);outline-offset:2px}
+.chips.big span{min-height:auto;padding:10px 16px;border-radius:12px;flex-direction:column;align-items:flex-start;gap:0}
+.chips.big span b{font-size:15px}
+.chips.big span i{font-style:normal;font-size:13px;opacity:.75}
+.chips.big input:checked+span::before{content:none}
+.cond[hidden]{display:none}
+.send{margin-top:44px;padding-top:28px;border-top:2px solid var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translateY(1px);box-shadow:0 3px 0 var(--ink)}
+.btn:disabled{opacity:.6;cursor:wait}
+.saved{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.status{flex-basis:100%;margin:0;font-size:15px}
+.status.err{color:var(--accent);font-weight:600}
+.thanks{text-align:center;padding:30px 0 10px}
+.thanks h2{font-family:var(--display);font-weight:800;font-size:40px;margin:0 0 10px}
+.thanks ol{text-align:left;max-width:460px;margin:18px auto 0;padding-left:22px;display:grid;gap:8px}
+.thanks .hand{font-family:var(--hand);font-size:26px;margin-top:20px}
+.stamp{display:inline-block;margin-bottom:14px;font:700 14px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--hi);border:3px double currentColor;border-radius:8px;padding:9px 14px;transform:rotate(-4deg)}
+.motion .stamp{animation:stamp .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes stamp{from{opacity:0;transform:rotate(-4deg) scale(2.2)}}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.foot{max-width:860px;margin:18px auto 0;font-family:var(--mono);font-size:12px;color:var(--dim);text-align:center}
+@media (max-width:700px){
+  .sheet{padding:40px 20px 30px}
+  .grid{grid-template-columns:1fr}
+  legend{font-size:22px}
+  .lede{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.progress .fill,.chips span{transition:none}}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><a href="/hire/">← What's included</a><span class="track"><span class="fill" data-fill></span></span><span data-count>0 of 6</span></div>
+
+<main class="sheet">
+  <form data-intake novalidate>
+    <div data-form-body>
+      <p class="kicker">Client intake</p>
+      <h1>Let’s build your site.</h1>
+      <p class="lede">A few questions so I can start on your website. It takes about 10 minutes. Skip anything you’re not sure about, and we’ll figure it out together on our first chat.</p>
+      <p class="tip">Your answers save on this device as you type, so you can come back later.</p>
+      <p class="hp"><label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></p>
+
+      <fieldset data-step>
+        <legend><span class="n">1</span>About you</legend>
+        <p class="why">So I know who I’m talking to and how to reach you.</p>
+        <div class="grid">
+          <label class="f"><span>Your name <span class="req">*</span></span><input type="text" name="Name" autocomplete="name" required></label>
+          <label class="f"><span>Business name <span class="req">*</span></span><input type="text" name="Business" autocomplete="organization" required></label>
+          <label class="f"><span>Email <span class="req">*</span></span><input type="email" name="email" autocomplete="email" required></label>
+          <label class="f">Phone <small>optional</small><input type="tel" name="Phone" autocomplete="tel"></label>
+          <div class="group wide"><span>Best way to reach you</span>
+            <div class="chips">
+              <label><input type="radio" name="Reach me by" value="Email" checked><span>Email</span></label>
+              <label><input type="radio" name="Reach me by" value="Text"><span>Text</span></label>
+              <label><input type="radio" name="Reach me by" value="Phone call"><span>Phone call</span></label>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset data-step>
+        <legend><span class="n">2</span>Your business</legend>
+        <p class="why">The basics your customers look for first.</p>
+        <div class="grid">
+          <label class="f wide"><span>What do you do, in a sentence or two? <span class="req">*</span></span><textarea name="What we do" rows="3" required placeholder="A neighborhood bakery with a wood-fired oven. Sourdough, pastries and big cookies."></textarea></label>
+          <label class="f">Address or area you serve<input type="text" name="Address" autocomplete="street-address"></label>
+          <label class="f">Current website or social links<input type="text" name="Current links" placeholder="instagram.com/yourshop"></label>
+          <label class="f wide">Hours<textarea name="Hours" rows="3" placeholder="Tue–Fri 7 AM–3 PM, Sat 7 AM–2 PM, closed Mondays"></textarea></label>
+        </div>
+      </fieldset>
+
+      <fieldset data-step>
+        <legend><span class="n">3</span>Your site</legend>
+        <p class="why">What goes on the page, and how it should feel.</p>
+        <div class="grid">
+          <div class="group wide"><span>Sections you want <small>(up to 8 in the starter)</small></span>
+            <div class="chips" data-sections>
+              <label><input type="checkbox" name="Sections" value="About" checked><span>About</span></label>
+              <label><input type="checkbox" name="Sections" value="Menu or services" checked><span>Menu or services</span></label>
+              <label><input type="checkbox" name="Sections" value="Hours" checked><span>Hours</span></label>
+              <label><input type="checkbox" name="Sections" value="Location and map" checked><span>Location and map</span></label>
+              <label><input type="checkbox" name="Sections" value="Photos"><span>Photos</span></label>
+              <label><input type="checkbox" name="Sections" value="Reviews"><span>Reviews</span></label>
+              <label><input type="checkbox" name="Sections" value="Contact form"><span>Contact form</span></label>
+              <label><input type="checkbox" name="Sections" value="Events"><span>Events</span></label>
+              <label><input type="checkbox" name="Sections" value="Team"><span>Team</span></label>
+              <label><input type="checkbox" name="Sections" value="FAQ"><span>FAQ</span></label>
+            </div>
+            <small data-section-count></small>
+          </div>
+          <div class="group wide"><span>The feel <small>(pick a few)</small></span>
+            <div class="chips">
+              <label><input type="checkbox" name="Feel" value="Cozy"><span>Cozy</span></label>
+              <label><input type="checkbox" name="Feel" value="Playful"><span>Playful</span></label>
+              <label><input type="checkbox" name="Feel" value="Bold"><span>Bold</span></label>
+              <label><input type="checkbox" name="Feel" value="Elegant"><span>Elegant</span></label>
+              <label><input type="checkbox" name="Feel" value="Retro"><span>Retro</span></label>
+              <label><input type="checkbox" name="Feel" value="Minimal"><span>Minimal</span></label>
+              <label><input type="checkbox" name="Feel" value="Dark and moody"><span>Dark and moody</span></label>
+              <label><input type="checkbox" name="Feel" value="Bright and sunny"><span>Bright and sunny</span></label>
+              <label><input type="checkbox" name="Feel" value="Handmade"><span>Handmade</span></label>
+            </div>
+          </div>
+          <label class="f wide">Your signature touch <small>Every site gets one bit of motion that fits you. Anything come to mind? (Like the bakery’s oven timer, or the cats that wander the cafe’s page.)</small><textarea name="Signature idea" rows="2" placeholder="Our dog is famous with customers. Could she run across the page?"></textarea></label>
+          <label class="f wide">2 or 3 websites you like, and what you like about them<textarea name="Sites I like" rows="3"></textarea></label>
+          <label class="f wide">Colors or fonts you already use <small>optional</small><input type="text" name="Brand colors and fonts" placeholder="Our sign is dark green and cream"></label>
+        </div>
+      </fieldset>
+
+      <fieldset data-step>
+        <legend><span class="n">4</span>Your photos and words</legend>
+        <p class="why">Real photos make the biggest difference. Phone photos are fine.</p>
+        <div class="grid">
+          <label class="f wide">Link to a folder with your logo and photos <small>Google Drive, Dropbox or iCloud. Set it so anyone with the link can view.</small><input type="url" name="Photos and logo link" placeholder="https://"></label>
+          <div class="group wide">
+            <div class="chips">
+              <label><input type="checkbox" name="Photos later" value="I'll send photos later"><span>I’ll send photos later</span></label>
+              <label><input type="checkbox" name="No logo" value="I don't have a logo yet"><span>I don’t have a logo yet</span></label>
+            </div>
+          </div>
+          <label class="f wide">Menu, services or prices <small>Paste them here or link to them. Rough is fine.</small><textarea name="Menu or services" rows="4"></textarea></label>
+        </div>
+      </fieldset>
+
+      <fieldset data-step>
+        <legend><span class="n">5</span>Your web address</legend>
+        <p class="why">The address people type to find you, like yourbusiness.com.</p>
+        <div class="grid">
+          <div class="group wide"><span>Do you have one already?</span>
+            <div class="chips" data-domain>
+              <label><input type="radio" name="Domain" value="Have one"><span>Yes, I have one</span></label>
+              <label><input type="radio" name="Domain" value="Need one"><span>No, I need one</span></label>
+              <label><input type="radio" name="Domain" value="Not sure" checked><span>Not sure</span></label>
+            </div>
+          </div>
+          <label class="f wide cond" data-if="Have one" hidden>Which address?<input type="text" name="Current domain" placeholder="yourbusiness.com"></label>
+          <label class="f wide cond" data-if="Need one" hidden>Any addresses you’d like? <small>I’ll check which are free. About $12 a year.</small><input type="text" name="Wanted domain" placeholder="risecrumb.com, riseandcrumbbakery.com"></label>
+          <div class="group wide"><span>Hosting</span>
+            <div class="chips big">
+              <label><input type="radio" name="Hosting" value="I own the accounts" checked><span><b>I’ll own it</b><i>Free hosting in your name. I set it up on a 15-minute call.</i></span></label>
+              <label><input type="radio" name="Hosting" value="Max hosts it"><span><b>You handle it</b><i>I host it for about $50 a year.</i></span></label>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset data-step>
+        <legend><span class="n">6</span>Timing and extras</legend>
+        <p class="why">So I can plan, and quote anything extra before I start.</p>
+        <div class="grid">
+          <label class="f">Want it live by<input type="date" name="Live by"></label>
+          <label class="f">Package
+            <select name="Package">
+              <option>Intro deal, $150 (first 3 clients)</option>
+              <option>Starter site, from $300</option>
+              <option>Custom animated site, from $750</option>
+              <option selected>Not sure yet</option>
+            </select>
+          </label>
+          <div class="group wide"><span>Interested in any extras? <small>Quoted separately.</small></span>
+            <div class="chips">
+              <label><input type="checkbox" name="Extras" value="Online ordering"><span>Online ordering</span></label>
+              <label><input type="checkbox" name="Extras" value="Pre-order form"><span>Pre-order form</span></label>
+              <label><input type="checkbox" name="Extras" value="Booking"><span>Booking</span></label>
+              <label><input type="checkbox" name="Extras" value="Edit your own menu"><span>Edit your own menu</span></label>
+              <label><input type="checkbox" name="Extras" value="Order alerts on your phone"><span>Order alerts on your phone</span></label>
+              <label><input type="checkbox" name="Extras" value="Extra pages"><span>Extra pages</span></label>
+              <label><input type="checkbox" name="Extras" value="Logo"><span>Logo</span></label>
+              <label><input type="checkbox" name="Extras" value="Writing"><span>Writing</span></label>
+              <label><input type="checkbox" name="Extras" value="Photos"><span>Photos</span></label>
+            </div>
+          </div>
+          <label class="f wide">Anything else I should know?<textarea name="Anything else" rows="3"></textarea></label>
+        </div>
+      </fieldset>
+
+      <div class="send">
+        <button class="btn" type="submit">Send it to Max</button>
+        <span class="saved" data-saved></span>
+        <p class="status" data-status role="status"></p>
+      </div>
+    </div>
+
+    <div class="thanks" data-thanks hidden tabindex="-1">
+      <div class="stamp">Received</div>
+      <h2>Thank you!</h2>
+      <p>Your answers are on their way to me. Here’s what happens next:</p>
+      <ol>
+        <li>I’ll read everything and reply within 2 days.</li>
+        <li>We have a short chat to fill in any gaps.</li>
+        <li>You pay the 50% deposit, and I start on your first version.</li>
+      </ol>
+      <p class="hand">Talk soon! — Max</p>
+    </div>
+  </form>
+</main>
+<p class="foot">Questions? <a href="mailto:abyssalsharksgame@gmail.com?subject=Website%20build">abyssalsharksgame@gmail.com</a></p>
+
+<script>
+(() => {
+  'use strict';
+  const form = document.querySelector('[data-intake]');
+  const steps = [...form.querySelectorAll('[data-step]')];
+  const fill = document.querySelector('[data-fill]'), count = document.querySelector('[data-count]');
+  const status = form.querySelector('[data-status]'), saved = form.querySelector('[data-saved]');
+  const KEY = 'intake-draft';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+
+  // ---- Progress: a step counts as done once any of its typed fields has an answer ----
+  function progress() {
+    let done = 0;
+    steps.forEach(s => {
+      const ok = [...s.querySelectorAll('input[type=text],input[type=email],input[type=tel],input[type=url],input[type=date],textarea')].some(f => f.value.trim());
+      s.classList.toggle('done', ok); if (ok) done++;
+    });
+    fill.style.width = (done / steps.length * 100) + '%';
+    count.textContent = done + ' of ' + steps.length;
+  }
+
+  // ---- Little helpers: section counter, address question ----
+  const secBox = form.querySelector('[data-sections]'), secCount = form.querySelector('[data-section-count]');
+  function sections() {
+    const n = secBox.querySelectorAll('input:checked').length;
+    secCount.textContent = n + ' picked' + (n > 8 ? ' (more than 8 is fine, I’ll quote the extra)' : '');
+  }
+  function domain() {
+    const v = (form.querySelector('[name="Domain"]:checked') || {}).value;
+    form.querySelectorAll('[data-if]').forEach(el => { el.hidden = el.dataset.if !== v; });
+  }
+
+  // ---- Draft saved on this device only ----
+  function collect() {
+    const data = {};
+    for (const el of form.elements) {
+      if (!el.name || el.name === '_honey') continue;
+      if (el.type === 'checkbox') { if (el.checked) (data[el.name] = data[el.name] || []).push(el.value); }
+      else if (el.type === 'radio') { if (el.checked) data[el.name] = el.value; }
+      else if (el.value.trim()) data[el.name] = el.value.trim();
+    }
+    return data;
+  }
+  let saveT;
+  function save() {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      try { localStorage.setItem(KEY, JSON.stringify(collect())); saved.textContent = 'Draft saved on this device'; } catch (e) {}
+    }, 400);
+  }
+  function restore() {
+    let d; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
+    if (!d) return;
+    for (const el of form.elements) {
+      if (!el.name || !(el.name in d)) continue;
+      const v = d[el.name];
+      if (el.type === 'checkbox') el.checked = [].concat(v).includes(el.value);
+      else if (el.type === 'radio') el.checked = v === el.value;
+      else el.value = v;
+    }
+    saved.textContent = 'Picked up where you left off';
+  }
+
+  restore(); sections(); domain(); progress();
+  form.addEventListener('input', () => { progress(); save(); });
+  form.addEventListener('change', () => { sections(); domain(); progress(); save(); });
+
+  // ---- Send through FormSubmit to Max's inbox; fall back to an email if that fails ----
+  function say(msg, cls) { status.textContent = msg; status.className = 'status ' + (cls || ''); }
+  function asText(data) { return Object.entries(data).map(([k, v]) => k + ': ' + [].concat(v).join(', ')).join('\n'); }
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const need = [...form.querySelectorAll('[required]')].find(f => !f.value.trim() || (f.type === 'email' && !/^\S+@\S+\.\S+$/.test(f.value)));
+    if (need) { say('Just need your name, business, a working email and a line about what you do.', 'err'); need.focus(); return; }
+    if (form.querySelector('[name="_honey"]').value) { done(); return; }
+    const data = collect(), btn = form.querySelector('[type=submit]');
+    const body = { _subject: 'New site intake: ' + data.Business, _template: 'table', _captcha: 'false', _replyto: data.email };
+    for (const [k, v] of Object.entries(data)) body[k] = [].concat(v).join(', ');
+    btn.disabled = true; say('Sending…');
+    try {
+      const r = await fetch('https://formsubmit.co/ajax/abyssalsharksgame@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) === 'false') throw new Error('not sent');
+      try { localStorage.removeItem(KEY); } catch (err) {}
+      done();
+    } catch (err) {
+      const href = 'mailto:abyssalsharksgame@gmail.com?subject=' + encodeURIComponent(body._subject) + '&body=' + encodeURIComponent(asText(data));
+      status.innerHTML = '';
+      status.className = 'status err';
+      status.append('That didn’t go through. Your answers are still saved here. ');
+      const a = document.createElement('a'); a.href = href; a.textContent = 'Send them by email instead'; status.append(a, '.');
+    }
+    btn.disabled = false;
+  });
+  function done() {
+    form.querySelector('[data-form-body]').hidden = true;
+    const t = form.querySelector('[data-thanks]'); t.hidden = false; t.focus();
+    fill.style.width = '100%'; count.textContent = 'Sent';
+    scrollTo({ top: 0, behavior: 'smooth' });
+  }
+})();
+</script>
+</body>
+</html>
