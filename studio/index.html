@@ -104,6 +104,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .fig-hero svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #sun{cursor:grab;touch-action:none}
 #sun:active{cursor:grabbing}
+.sun-drag,.sun-drag *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .xhair{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s}
 .fig-hero:hover .xhair{opacity:1}
 .xhair i{position:absolute;background:var(--blue);opacity:.45}
@@ -669,16 +670,19 @@ function step(){
   if(q!==lastTick){ if(now-lastTap>70){ const t=tOf(shown); tap(t>=0&&t<=1?900+t*700:600,.1); lastTap=now; } lastTick=q; }
   raf=shown===target?0:requestAnimationFrame(step);
 }
-function goTo(min){ target=clamp(min,300,1320); if(!raf) raf=requestAnimationFrame(step); }
+function goTo(min){ target=clamp(min,300,1320); if(dragging) shown=target; if(!raf) raf=requestAnimationFrame(step); }
 hour.addEventListener('input',()=>goTo(+hour.value));
 { const d=new Date(); target=shown=clamp(d.getHours()*60+d.getMinutes(),300,1320); hour.value=target; lastTick=Math.floor(target/15); render(target); }
 function svgPt(e){ const p=hsvg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(hsvg.getScreenCTM().inverse()); }
 // dragging follows the pointer's left-right position only, so the sun can't flip to the other end of the sky
 let dragging=false;
 function dragTo(e){ const p=svgPt(e), a=Math.acos(clamp((p.x-CX)/RX,-1,1)), t=1-a/Math.PI, min=Math.round((6+t*14)*60); hour.value=min; goTo(min); }
-sun.addEventListener('pointerdown',e=>{dragging=true;sun.setPointerCapture(e.pointerId);e.preventDefault();});
-sun.addEventListener('pointermove',e=>{ if(dragging) dragTo(e); });
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sun.addEventListener(ev,()=>dragging=false));
+// listeners live on the window while dragging, so the drag holds even when the pointer slides off the sun
+const onDrag=e=>{ if(!dragging) return; e.preventDefault(); dragTo(e); };
+const endDrag=()=>{ dragging=false; document.documentElement.classList.remove('sun-drag'); removeEventListener('pointermove',onDrag); };
+sun.addEventListener('pointerdown',e=>{ if(e.button>0) return; e.preventDefault(); dragging=true; document.documentElement.classList.add('sun-drag');
+  addEventListener('pointermove',onDrag,{passive:false}); addEventListener('pointerup',endDrag,{once:true}); addEventListener('pointercancel',endDrag,{once:true}); dragTo(e); });
+addEventListener('blur',endDrag);
 // crosshair with feet-and-inches readout (scale: 370px = 36 ft)
 const fig=$('[data-hero]'), xh=$('.xhair',fig), xb=$('b',xh), xH=$('.h',xh), xV=$('.v',xh);
 const ftin=v=>{const neg=v<0;v=Math.abs(v);let f=Math.floor(v),i=Math.round((v-f)*12);if(i===12){f++;i=0}return (neg?'-':'')+f+"'-"+i+'"'};
