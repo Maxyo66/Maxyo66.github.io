@@ -124,7 +124,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .sunrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center}
 @media(max-width:760px){
   .hero-head{grid-template-columns:minmax(0,1fr)}
-  .fig-hero{height:auto;aspect-ratio:780/440}
+  .fig-hero{height:auto;aspect-ratio:780/470}
   .sunbar{grid-template-columns:minmax(0,1fr)}
   .sunrow{grid-template-columns:minmax(0,1fr)}
   .redraw{justify-self:start;padding:0}
@@ -164,17 +164,18 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .stage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px}
 .stage span{font-size:14px;color:var(--ink2);padding-top:8px;border-top:2px solid var(--line);transition:color .2s,border-color .2s}
 .stage span.on{color:var(--ink);border-color:var(--blue)}
-.steps{display:flex;flex-direction:column}
-.step{min-height:72svh;display:flex;flex-direction:column;justify-content:center;padding-block:24px;opacity:.4;transition:opacity .35s}
+.steps{display:flex;flex-direction:column;padding-bottom:18svh}
+.step{min-height:50svh;display:flex;flex-direction:column;justify-content:center;padding-block:24px;opacity:.45;transition:opacity .35s}
 .step.on{opacity:1}
 .step .when{font-size:15px;color:var(--blue);font-weight:600;margin-bottom:6px}
 .step p{color:var(--ink2);max-width:30em}
-.step:first-child{min-height:55svh;justify-content:flex-start;padding-top:0}
+.step:first-child{min-height:40svh;justify-content:flex-start;padding-top:0}
 @media(max-width:860px){
   .proc{grid-template-columns:minmax(0,1fr);gap:0}
   .plan-wrap{top:64px;height:44svh;z-index:2;background:var(--bg2);padding-block:8px}
-  .step{min-height:58svh}
-  .step:first-child{min-height:40svh;padding-top:24px}
+  .step{min-height:42svh}
+  .step:first-child{min-height:30svh;padding-top:24px}
+  .steps{padding-bottom:10svh}
 }
 
 /* studio */
@@ -303,14 +304,15 @@ fieldset.fld{border:0;margin:0;padding:0}
       </div>
 
       <div class="fig-hero" data-hero>
-        <svg id="hero-svg" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Line drawing of a gabled house with a low side wing and a tree. Its shadow moves with the time of day.">
+        <svg id="hero-svg" viewBox="0 0 1000 490" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Line drawing of a gabled house with a low side wing and a tree. Its shadow moves with the time of day.">
           <defs>
             <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--blue);stroke-width:1.8"/></pattern>
+            <clipPath id="ground"><rect x="40" y="380" width="920" height="60"/></clipPath>
           </defs>
           <g class="draw" id="hero-draw">
             <path class="ln dash b fade" style="--d:2.2s;opacity:.55" d="M60 380 A440 330 0 0 1 940 380"/>
-            <rect class="fade" x="40" y="380" width="920" height="36" style="fill:var(--bg2);--d:.1s"/>
-            <g class="fade" style="--d:1.9s"><polygon id="shadow" points="" style="fill:url(#hatch);opacity:.75"/></g>
+            <rect class="fade" x="40" y="380" width="920" height="60" style="fill:var(--bg2);--d:.1s"/>
+            <g class="fade" style="--d:1.9s" id="shade" clip-path="url(#ground)"><path id="shadow-fill" d="" style="fill:var(--ink);opacity:.16"/><path id="shadow" d="" style="fill:url(#hatch)"/></g>
             <path class="ln" style="--d:0s" d="M40 380 H960"/>
             <!-- tree -->
             <path class="ln" style="--d:.2s" d="M250 380 V300 M250 336 L226 314 M250 322 L274 300"/>
@@ -331,10 +333,10 @@ fieldset.fld{border:0;margin:0;padding:0}
             <path class="ln" style="--d:1.55s" d="M700 318 H750 V352 H700 Z M725 318 V352"/>
             <!-- dimensions -->
             <g class="dims">
-              <path class="ln b thin" style="--d:1.7s" d="M400 392 V430 M620 392 V430 M770 392 V430 M400 422 H770 M394 428 L406 416 M614 428 L626 416 M764 428 L776 416"/>
+              <path class="ln b thin" style="--d:1.7s" d="M400 448 V484 M620 448 V484 M770 448 V484 M400 476 H770 M394 482 L406 470 M614 482 L626 470 M764 482 L776 470"/>
               <path class="ln b thin" style="--d:1.85s" d="M782 380 H832 M640 170 H832 M824 380 V170 M818 386 L830 374 M818 176 L830 164"/>
-              <text class="fade" style="--d:2s" x="510" y="414" text-anchor="middle">21'-5"</text>
-              <text class="fade" style="--d:2s" x="695" y="414" text-anchor="middle">14'-7"</text>
+              <text class="fade" style="--d:2s" x="510" y="468" text-anchor="middle">21'-5"</text>
+              <text class="fade" style="--d:2s" x="695" y="468" text-anchor="middle">14'-7"</text>
               <text class="fade" style="--d:2.05s" x="846" y="280" text-anchor="start">20'-5"</text>
               <text class="fade" style="--d:2.1s" x="60" y="400" text-anchor="start">East</text>
               <text class="fade" style="--d:2.1s" x="940" y="400" text-anchor="end">West</text>
@@ -352,7 +354,7 @@ fieldset.fld{border:0;margin:0;padding:0}
       <div class="sunbar">
         <label for="hour">Drag the sun, or set the time</label>
         <div class="sunrow">
-          <input id="hour" type="range" min="5" max="22" step="0.25" value="15" aria-describedby="sun-out">
+          <input id="hour" type="range" min="300" max="1320" step="1" value="900" aria-describedby="sun-out">
           <output id="sun-out" for="hour" aria-live="polite"><b>3:00 PM</b> Afternoon sun from the west.</output>
         </div>
         <button class="redraw" type="button" data-redraw>Redraw</button>
@@ -624,39 +626,59 @@ function play(g,soundDur){
 
 /* ---------- hero: sun, shadow, crosshair ---------- */
 const heroG=$('#hero-draw'); prep(heroG);
-const hsvg=$('#hero-svg'), sun=$('#sun'), shadow=$('#shadow'), moon=$('#moon'), wins=$$('.win'), hour=$('#hour'), out=$('#sun-out');
-const SIL=[[400,380],[400,250],[510,170],[620,250],[620,300],[770,300],[770,380]];
-const CX=500,CY=380,RX=440,RY=330;
-function fmt(h){ const H=Math.floor(h), m=Math.round((h-H)*60), ap=H>=12?'PM':'AM', h12=((H+11)%12)+1; return h12+':'+String(m).padStart(2,'0')+' '+ap; }
-function setHour(h,quiet){
-  const t=(h-6)/14, day=t>=0&&t<=1;
-  if(day){
-    const a=Math.PI*(1-t), sx=CX+RX*Math.cos(a), sy=CY-RY*Math.sin(a);
-    sun.setAttribute('transform',`translate(${sx.toFixed(1)} ${sy.toFixed(1)})`); sun.style.visibility='visible';
-    const r=clamp((510-sx)/Math.max(30,CY-sy),-3.2,3.2);
-    shadow.setAttribute('points',SIL.map(([x,y])=>{const hgt=CY-y;return (x+hgt*r).toFixed(1)+','+(CY+hgt*.15).toFixed(1)}).join(' '));
-    shadow.style.opacity=(.35+.45*Math.sin(Math.PI*t)).toFixed(2);
-  } else { sun.style.visibility='hidden'; shadow.setAttribute('points',''); }
-  const dusk=day?clamp(1-Math.min(t,1-t)/.08):1;
+const hsvg=$('#hero-svg'), sun=$('#sun'), shadow=$('#shadow'), shadowFill=$('#shadow-fill'), moon=$('#moon'), wins=$$('.win'), hour=$('#hour'), out=$('#sun-out');
+const HOUSE=[[400,380],[400,250],[510,170],[620,250],[620,300],[770,300],[770,380]];
+const CX=500,CY=380,RX=440,RY=330, DEPTH=.24;
+function fmt(min){ min=Math.round(min); const H=Math.floor(min/60)%24, m=min%60, ap=H>=12?'PM':'AM', h12=((H+11)%12)+1; return h12+':'+String(m).padStart(2,'0')+' '+ap; }
+// t is 0 at 6 AM sunrise and 1 at 8 PM sunset. A little past either end, the sun sinks below the ground line.
+const tOf=min=>(min/60-6)/14;
+function render(min){
+  const t=tOf(min), tc=clamp(t,-.05,1.05);
+  const a=Math.PI*(1-tc), sx=CX+RX*Math.cos(a), sy=CY-RY*Math.sin(a);
+  const up=clamp((Math.min(t,1-t)+.035)/.06);   // 0 below the horizon, 1 once the sun is clear of it
+  sun.setAttribute('transform',`translate(${sx.toFixed(1)} ${sy.toFixed(1)})`);
+  sun.style.visibility=up>0?'visible':'hidden';
+  sun.querySelectorAll('circle').forEach((c,i)=>c.style.opacity=((i?1:.18)*up).toFixed(2));
+  // shadow length grows smoothly as the sun drops; a soft limit keeps it on the page
+  const alt=Math.max(.06,Math.sin(Math.PI*clamp(t)))*1.15, raw=-Math.cos(a)/Math.tan(alt), r=1.5*Math.tanh(raw/1.5);
+  const proj=([x,y])=>{const h=CY-y;return [x+h*r,CY+h*DEPTH]};
+  const pts=HOUSE.map(proj);
+  // the tree casts one too: trunk strip plus canopy
+  const [tx,ty]=proj([250,262]), [bx,by]=proj([250,320]);
+  const crx=50+Math.abs(r)*12, cry=24;
+  let d='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')+' Z';
+  d+=` M247 380 L253 380 L${(bx+4).toFixed(1)} ${by.toFixed(1)} L${(bx-4).toFixed(1)} ${by.toFixed(1)} Z`;
+  d+=` M${(tx-crx).toFixed(1)} ${ty.toFixed(1)} a${crx.toFixed(1)} ${cry} 0 1 0 ${(2*crx).toFixed(1)} 0 a${crx.toFixed(1)} ${cry} 0 1 0 ${(-2*crx).toFixed(1)} 0 Z`;
+  shadow.setAttribute('d',d); shadowFill.setAttribute('d',d);
+  const strength=up*(.75+.25*Math.sin(Math.PI*clamp(t)));
+  shadow.style.opacity=strength.toFixed(2); shadowFill.style.opacity=(strength*.2).toFixed(3);
+  const dusk=clamp(1-(Math.min(t,1-t)+.02)/.1);
   wins.forEach(w=>w.style.opacity=(dusk*.85).toFixed(2));
-  moon.style.opacity=day?0:.8;
+  moon.style.opacity=(clamp(1-up)*.8).toFixed(2);
+  const day=t>=0&&t<=1;
   const desc=!day?'After dark, lights on inside.':t<.15?'Low sun from the east, long shadows.':t<.42?'Morning light on the front windows.':t<.58?'Midday, short shadows.':t<.86?'Afternoon sun from the west.':'Evening, long shadows and the lights coming on.';
-  out.innerHTML='<b>'+fmt(h)+'</b> '+desc;
-  if(!quiet) tap(day?900+t*700:600,.12);
+  const txt='<b>'+fmt(min)+'</b> '+desc; if(out.innerHTML!==txt) out.innerHTML=txt;
 }
-let last=-1;
-function fromSlider(){ const h=+hour.value; setHour(h,h===last); last=h; }
-hour.addEventListener('input',fromSlider);
-const now=new Date(); hour.value=clamp(Math.round((now.getHours()+now.getMinutes()/60)*4)/4,5,22); last=+hour.value; setHour(last,true);
+// the drawing glides toward the chosen time instead of jumping there
+let target=+hour.value, shown=target, raf=0, lastTick=-1, lastTap=0;
+function step(){
+  const diff=target-shown;
+  shown=Math.abs(diff)<.5?target:shown+diff*(reduce?1:.16);
+  render(shown);
+  const q=Math.floor(shown/15), now=performance.now();
+  if(q!==lastTick){ if(now-lastTap>70){ const t=tOf(shown); tap(t>=0&&t<=1?900+t*700:600,.1); lastTap=now; } lastTick=q; }
+  raf=shown===target?0:requestAnimationFrame(step);
+}
+function goTo(min){ target=clamp(min,300,1320); if(!raf) raf=requestAnimationFrame(step); }
+hour.addEventListener('input',()=>goTo(+hour.value));
+{ const d=new Date(); target=shown=clamp(d.getHours()*60+d.getMinutes(),300,1320); hour.value=target; lastTick=Math.floor(target/15); render(target); }
 function svgPt(e){ const p=hsvg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(hsvg.getScreenCTM().inverse()); }
+// dragging follows the pointer's left-right position only, so the sun can't flip to the other end of the sky
 let dragging=false;
+function dragTo(e){ const p=svgPt(e), a=Math.acos(clamp((p.x-CX)/RX,-1,1)), t=1-a/Math.PI, min=Math.round((6+t*14)*60); hour.value=min; goTo(min); }
 sun.addEventListener('pointerdown',e=>{dragging=true;sun.setPointerCapture(e.pointerId);e.preventDefault();});
-sun.addEventListener('pointermove',e=>{
-  if(!dragging) return; const p=svgPt(e);
-  const a=Math.atan2((CY-p.y)/RY,(p.x-CX)/RX), t=clamp(1-clamp(a,0,Math.PI)/Math.PI);
-  const h=Math.round((6+t*14)*4)/4; if(h!==+hour.value){ hour.value=h; fromSlider(); }
-});
-['pointerup','pointercancel'].forEach(ev=>sun.addEventListener(ev,()=>dragging=false));
+sun.addEventListener('pointermove',e=>{ if(dragging) dragTo(e); });
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sun.addEventListener(ev,()=>dragging=false));
 // crosshair with feet-and-inches readout (scale: 370px = 36 ft)
 const fig=$('[data-hero]'), xh=$('.xhair',fig), xb=$('b',xh), xH=$('.h',xh), xV=$('.v',xh);
 const ftin=v=>{const neg=v<0;v=Math.abs(v);let f=Math.floor(v),i=Math.round((v-f)*12);if(i===12){f++;i=0}return (neg?'-':'')+f+"'-"+i+'"'};
@@ -667,7 +689,7 @@ fig.addEventListener('pointermove',e=>{
   xb.textContent=ftin((p.x-400)/(370/36))+' , '+ftin((380-p.y)/(370/36));
   xb.style.left=Math.min(x+10,b.width-130)+'px'; xb.style.top=Math.max(y-28,0)+'px';
 });
-function fitHero(){ hsvg.setAttribute('viewBox',innerWidth<=760?'110 30 780 440':'0 0 1000 460'); }
+function fitHero(){ hsvg.setAttribute('viewBox',innerWidth<=760?'110 30 780 470':'0 0 1000 490'); }
 fitHero(); addEventListener('resize',fitHero);
 $('[data-redraw]').addEventListener('click',()=>play(heroG,2.4));
 const heroIO=new IntersectionObserver(es=>{ if(es[0].isIntersecting){ play(heroG,2.4); heroIO.disconnect(); } });
@@ -710,19 +732,22 @@ const groups=[0,1,2,3].map(k=>{
 });
 let lastInk=0;
 function onScroll(){
-  const r=proc.getBoundingClientRect(), vh=innerHeight;
-  const p=clamp((vh*.55-r.top)/(r.height-vh*.35))*1.05;
+  const vh=innerHeight, narrow=innerWidth<=860;
+  // "middle" is the middle of the part of the screen the text can use (below the sticky plan on phones)
+  const anchor=narrow?($('.plan-wrap',proc).getBoundingClientRect().bottom+vh)/2:vh*.5;
+  const ss=steps.map(st=>{const r=st.getBoundingClientRect();return clamp((anchor+vh*.3-(r.top+r.height/2))/(vh*.3))});
   let ink=0;
   groups.forEach((g,k)=>{
-    const s=clamp(p*4-k-.15);
+    const s=ss[k];
     g.lines.forEach((l,j)=>{ const loc=clamp(s*1.6-(j/g.lines.length)*.6); ink+=loc;
       if(l.classList.contains('dash')) l.style.opacity=loc; else l.style.strokeDashoffset=(1-loc).toFixed(3); });
     g.lbls.forEach(el=>el.style.opacity=clamp((s-.55)*3).toFixed(2));
   });
   // sketch bubbles fade back once the real walls arrive
-  const s2=clamp(p*4-2-.15); groups[1].lines.forEach(l=>l.style.opacity=(1-s2*.75).toFixed(2));
+  const s2=ss[2]; groups[1].lines.forEach(l=>l.style.opacity=(1-s2*.75).toFixed(2));
   $$('.tag2',proc).forEach(t=>t.style.opacity=Math.min(+t.style.opacity||0,1-clamp(s2*2)));
-  const active=clamp(Math.floor(p*4-.15),-1,3);
+  // the step being read is the last one whose drawing has mostly arrived
+  let active=-1; ss.forEach((v,k)=>{ if(v>=.85) active=k; });
   steps.forEach((st,k)=>st.classList.toggle('on',k===active));
   $('.step:not([data-step])',proc).classList.toggle('on',active<0);
   stageLbl.forEach((sp,k)=>sp.classList.toggle('on',k<=active));
