@@ -69,6 +69,16 @@ a{color:var(--blue)}
 .ln{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ln.b{stroke:var(--blue)}
 .ln.thin{stroke-width:1}
+.ln.w1{stroke-width:.8}
+.ln.w2{stroke-width:1.5}
+.ln.w3{stroke-width:2.4;stroke-linecap:butt}
+#hero-svg .ann{font-size:13px;fill:var(--blue)}
+#hero-svg .gb{fill:var(--bg);stroke:var(--blue);stroke-width:.8}
+#hero-svg .gt{font-size:12px;fill:var(--blue);stroke:none}
+#hero-svg .lvl{fill:var(--blue)}
+#hero-svg .fig{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round}
+#hero-svg .ray{stroke:var(--sun);stroke-width:1.2;stroke-dasharray:4 4}
+#hero-svg .win{fill:var(--sun);opacity:0}
 .ln.heavy{stroke-width:6;stroke-linecap:square}
 .ln.dash{stroke-dasharray:6 6}
 .js .draw .ln:not(.dash){stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s cubic-bezier(.5,.1,.3,1) var(--d,0s)}
@@ -147,9 +157,9 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .ledger .nm small{display:block;font-weight:400;font-size:15px;color:var(--ink2);font-stretch:100%}
 .ledger .sz{font-size:15px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .sheet{position:sticky;top:96px;border:1px solid var(--line);background:var(--bg)}
-.sheet .pic{aspect-ratio:400/260;border-bottom:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px}
+.sheet .pic{aspect-ratio:400/260;border-bottom:1px solid var(--line);background-image:linear-gradient(color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px}
 .sheet .pic svg{width:100%;height:100%;display:block}
-.sheet .pic .ln{stroke-width:2}
+.sheet .pic .ln.w3{stroke-width:2.4}
 .sheet .cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;padding:18px 20px}
 .sheet .cap h3{margin:0}
 .sheet .cap p{grid-column:1/-1;margin:0;color:var(--ink2)}
@@ -212,7 +222,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 @media(max-width:860px){.fees{grid-template-columns:minmax(0,1fr)}}
 
 /* quote */
-.quote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;max-width:980px}
+.quote{max-width:980px;border-left:1.5px solid var(--ink);padding-left:clamp(18px,3vw,40px)}
 .quote svg{width:clamp(64px,8vw,110px);height:auto}
 .quote blockquote{margin:0;font-size:clamp(22px,2.4vw,30px);line-height:1.35;font-stretch:104%;letter-spacing:-.01em}
 .quote cite{display:block;margin-top:16px;font-style:normal;font-size:16px;color:var(--ink2)}
@@ -279,7 +289,7 @@ fieldset.fld{border:0;margin:0;padding:0}
 <header class="top">
   <div class="wrap">
     <a class="mark" href="#top" aria-label="Halden Wren Architects, home">
-      <svg viewBox="0 0 28 28" aria-hidden="true"><path class="ln" d="M3 25 V12 L14 4 L25 12 V25 Z M3 25 H25"/><path class="ln b" d="M10 25 V16 H18 V25"/></svg>
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path class="ln w2" d="M2 2 H26 V26 H2 Z"/><path class="ln w1" d="M11 2 V26 M11 17 H26"/><path class="ln b w1" d="M11 17 A9 9 0 0 1 20 26"/></svg>
       <span>Halden Wren</span>
     </a>
     <nav class="nav" aria-label="Main">
@@ -307,45 +317,65 @@ fieldset.fld{border:0;margin:0;padding:0}
       <div class="fig-hero" data-hero>
         <svg id="hero-svg" viewBox="0 0 1000 490" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Line drawing of a gabled house with a low side wing and a tree. Its shadow moves with the time of day.">
           <defs>
-            <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--blue);stroke-width:1.8"/></pattern>
-            <clipPath id="ground"><rect x="40" y="380" width="920" height="60"/></clipPath>
+            <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--ink);stroke-width:.9"/></pattern>
+            <pattern id="earth" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="9" style="stroke:var(--ink);stroke-width:.7"/></pattern>
+            <clipPath id="ground"><rect x="40" y="381" width="920" height="60"/></clipPath>
           </defs>
           <g class="draw" id="hero-draw">
-            <path class="ln dash b fade" style="--d:2.2s;opacity:.55" d="M60 380 A440 330 0 0 1 940 380"/>
+            <path class="ln dash b fade" style="--d:2.2s;opacity:.5;stroke-dasharray:1.5 6;stroke-width:1" d="M60 380 A440 330 0 0 1 940 380"/>
             <rect class="fade" x="40" y="380" width="920" height="60" style="fill:var(--bg2);--d:.1s"/>
-            <g class="fade" style="--d:1.9s" id="shade" clip-path="url(#ground)"><path id="shadow-fill" d="" style="fill:var(--ink);opacity:.16"/><path id="shadow" d="" style="fill:url(#hatch)"/></g>
-            <path class="ln" style="--d:0s" d="M40 380 H960"/>
-            <!-- tree -->
-            <path class="ln" style="--d:.2s" d="M250 380 V300 M250 336 L226 314 M250 322 L274 300"/>
-            <path class="ln" style="--d:.35s" d="M250 196 C196 196 184 250 200 276 C178 300 206 334 238 322 C258 340 300 326 298 296 C324 278 312 226 286 220 C284 204 270 196 250 196 Z"/>
-            <!-- house -->
-            <path id="mass" d="M400 380 V250 L510 170 L620 250 V300 H770 V380 Z" style="fill:var(--bg)"/>
-            <path class="ln" style="--d:.5s;stroke-width:2.2" d="M400 380 V250 L510 170 L620 250 V380"/>
-            <path class="ln" style="--d:.8s;stroke-width:2.2" d="M388 258 L510 166 L632 258"/>
-            <path class="ln" style="--d:.95s;stroke-width:2.2" d="M620 300 H770 V380 M612 300 H778"/>
-            <rect class="win" x="425" y="270" width="70" height="90" style="fill:var(--sun);opacity:0"/>
-            <rect class="win" x="530" y="265" width="65" height="55" style="fill:var(--sun);opacity:0"/>
-            <rect class="win" x="700" y="318" width="50" height="34" style="fill:var(--sun);opacity:0"/>
-            <circle class="win" cx="510" cy="215" r="12" style="fill:var(--sun);opacity:0"/>
-            <path class="ln" style="--d:1.1s" d="M425 270 H495 V360 H425 Z M460 270 V360 M425 315 H495"/>
-            <path class="ln" style="--d:1.25s" d="M530 265 H595 V320 H530 Z M562 265 V320"/>
-            <circle class="ln" style="--d:1.35s" cx="510" cy="215" r="12"/>
-            <path class="ln" style="--d:1.45s" d="M645 380 V320 H680 V380 M672 352 V356"/>
-            <path class="ln" style="--d:1.55s" d="M700 318 H750 V352 H700 Z M725 318 V352"/>
+            <g class="fade" style="--d:1.9s" id="shade" clip-path="url(#ground)"><path id="shadow-fill" d="" style="fill:var(--ink);opacity:.12"/><path id="shadow" d="" style="fill:url(#hatch)"/></g>
+            <path class="ln w1" style="--d:.3s;opacity:.6" d="M380 381 V400 H800 V381"/>
+            <path class="ln w3" style="--d:0s" d="M40 380 H960"/>
+            <!-- grid lines and bubbles -->
+            <path class="ln b w1" style="--d:1.6s;opacity:.7" d="M380 138 V188 M640 138 V188 M800 138 V188"/>
+            <g class="fade" style="--d:1.75s"><circle cx="380" cy="126" r="11" class="gb"/><circle cx="640" cy="126" r="11" class="gb"/><circle cx="800" cy="126" r="11" class="gb"/>
+              <text x="380" y="130.5" text-anchor="middle" class="gt">1</text><text x="640" y="130.5" text-anchor="middle" class="gt">2</text><text x="800" y="130.5" text-anchor="middle" class="gt">3</text></g>
+            <!-- tree, drawn the way architects do: outline crown, few branches -->
+            <path class="ln w1" style="--d:.2s" d="M190 380 V320 M190 346 L168 322 M190 334 L214 308 M190 322 L184 296 M214 308 L226 300 M168 322 L156 318"/>
+            <circle class="ln w1" style="--d:.3s;opacity:.85" cx="190" cy="292" r="60"/>
+            <circle class="ln w1" style="--d:.4s;opacity:.35" cx="196" cy="286" r="46"/>
+            <!-- building -->
+            <path id="mass" d="M380 380 V196 H804 V290 H790 V380 Z" style="fill:var(--bg)"/>
+            <path class="fade" style="--d:1.2s;fill:url(#hatch);opacity:.45" d="M640 290 H790 V380 H652 V290 Z"/>
+            <path class="ln w1" style="--d:.9s;opacity:.32" d="M388 204 V380 M396 204 V380 M404 204 V380 M412 204 V380 M420 204 V380 M428 204 V380 M436 204 V380 M444 204 V380 M452 204 V380 M460 204 V380 M468 204 V380 M476 204 V380 M484 204 V380 M492 204 V380 M500 204 V380 M508 204 V380 M516 204 V380 M524 204 V380 M532 204 V380 M540 204 V380 M548 204 V380 M556 204 V380 M564 204 V380 M572 204 V380 M580 204 V380 M588 204 V380 M596 204 V380 M604 204 V380 M612 204 V380 M620 204 V380 M628 204 V380"/>
+            <path class="ln w1" style="--d:1s;opacity:.32" d="M640 209 H800 M640 218 H800 M640 227 H800 M640 236 H800 M640 245 H800 M640 254 H800 M640 263 H800 M640 272 H800 M640 281 H800"/>
+            <rect x="400" y="222" width="220" height="40" style="fill:var(--bg)"/>
+            <rect x="404" y="304" width="34" height="76" style="fill:var(--bg)"/>
+            <rect x="470" y="300" width="150" height="60" style="fill:var(--bg)"/>
+            <rect x="676" y="222" width="96" height="46" style="fill:var(--bg)"/>
+            <rect class="win" x="400" y="222" width="220" height="40"/>
+            <rect class="win" x="470" y="300" width="150" height="60"/>
+            <rect class="win" x="676" y="222" width="96" height="46"/>
+            <rect class="win" x="652" y="290" width="138" height="90"/>
+            <path class="ln w2" style="--d:.5s" d="M380 380 V196 H640 V380"/>
+            <path class="ln w2" style="--d:.7s" d="M640 196 H804 V290 H640"/>
+            <path class="ln w1" style="--d:.8s" d="M376 196 H808 M376 202 H808"/>
+            <path class="ln w1" style="--d:1.1s" d="M400 222 H620 V262 H400 Z M455 222 V262 M510 222 V262 M565 222 V262 M396 266 H624"/>
+            <path class="ln w1" style="--d:1.2s" d="M404 380 V304 H438 V380 M432 340 V346 M470 300 H620 V360 H470 Z M545 300 V360 M466 364 H624"/>
+            <path class="ln w1" style="--d:1.3s" d="M676 222 H772 V268 H676 Z M724 222 V268 M672 272 H776"/>
+            <path class="ln w1" style="--d:1.4s" d="M652 290 V380 M790 290 V380 M680 290 V380 M708 290 V380 M736 290 V380 M764 290 V380 M652 344 H790"/>
+            <!-- levels -->
+            <path class="ln b w1" style="--d:1.5s;opacity:.8;stroke-dasharray:6 4" d="M262 196 H372 M262 290 H372 M262 380 H372"/>
+            <path class="fade lvl" style="--d:1.6s" d="M266 202 L278 202 L272 196 Z M266 296 L278 296 L272 290 Z M266 374 L278 374 L272 380 Z"/>
+            <g class="fade" style="--d:1.7s"><text x="284" y="212" class="ann">Roof +18'-4"</text><text x="284" y="306" class="ann">Level 2 +9'-4"</text><text x="284" y="374" class="ann">Grade 0'-0"</text></g>
+            <!-- scale figure, 5'-9" -->
+            <g class="fade" style="--d:1.8s"><circle cx="905" cy="328" r="5.5" class="fig"/><path class="fig" d="M905 334 V358 M905 358 L899 380 M905 358 L911 380 M905 340 L898 356 M905 340 L912 355"/></g>
             <!-- dimensions -->
             <g class="dims">
-              <path class="ln b thin" style="--d:1.7s" d="M400 448 V484 M620 448 V484 M770 448 V484 M400 476 H770 M394 482 L406 470 M614 482 L626 470 M764 482 L776 470"/>
-              <path class="ln b thin" style="--d:1.85s" d="M782 380 H832 M640 170 H832 M824 380 V170 M818 386 L830 374 M818 176 L830 164"/>
-              <text class="fade" style="--d:2s" x="510" y="468" text-anchor="middle">21'-5"</text>
-              <text class="fade" style="--d:2s" x="695" y="468" text-anchor="middle">14'-7"</text>
-              <text class="fade" style="--d:2.05s" x="846" y="280" text-anchor="start">20'-5"</text>
-              <text class="fade" style="--d:2.1s" x="60" y="400" text-anchor="start">East</text>
-              <text class="fade" style="--d:2.1s" x="940" y="400" text-anchor="end">West</text>
+              <path class="ln b w1" style="--d:1.7s" d="M380 412 V446 M640 412 V446 M800 412 V446 M374 438 H806 M374 444 L386 432 M634 444 L646 432 M794 444 L806 432"/>
+              <path class="ln b w1" style="--d:1.85s" d="M812 196 H862 M812 380 H862 M854 190 V386 M848 202 L860 190 M848 386 L860 374"/>
+              <text class="fade ann" style="--d:2s" x="510" y="431" text-anchor="middle">26'-0"</text>
+              <text class="fade ann" style="--d:2s" x="720" y="431" text-anchor="middle">16'-0"</text>
+              <text class="fade ann" style="--d:2.05s" x="866" y="292" text-anchor="start">18'-4"</text>
+              <text class="fade ann" style="--d:2.1s" x="60" y="398" text-anchor="start">East</text>
+              <text class="fade ann" style="--d:2.1s" x="940" y="398" text-anchor="end">West</text>
             </g>
-            <circle id="moon" cx="860" cy="90" r="16" style="fill:none;stroke:var(--ink2);stroke-width:1.5;opacity:0"/>
+            <g id="raygrp" class="fade" style="--d:2.3s"><line id="ray" x1="0" y1="0" x2="0" y2="0" class="ray"/><text id="raylbl" class="ann" x="0" y="0">Sun</text></g>
+            <circle id="moon" cx="860" cy="90" r="9" style="fill:none;stroke:var(--ink2);stroke-width:1;opacity:0"/>
             <g id="sun" class="fade" style="--d:2.3s" tabindex="-1">
-              <circle r="34" style="fill:var(--sun);opacity:.18"/>
-              <circle r="17" style="fill:var(--sun);stroke:var(--sun-ink);stroke-width:1.5"/>
+              <circle r="20" style="fill:var(--sun);opacity:.14"/>
+              <circle r="9" style="fill:var(--sun);stroke:var(--ink);stroke-width:1"/>
             </g>
           </g>
         </svg>
@@ -509,7 +539,6 @@ fieldset.fld{border:0;margin:0;padding:0}
   <section class="band alt" aria-label="What a client said">
     <div class="wrap">
       <figure class="quote" style="margin:0">
-        <svg viewBox="0 0 110 80" aria-hidden="true"><path class="ln b" d="M6 74 V30 L40 6 L74 30 V74 Z"/><path class="ln" style="stroke:var(--sun);stroke-width:3" d="M84 18 L104 4 M88 34 L108 30 M84 50 L104 58"/></svg>
         <div>
           <blockquote>They spent a whole morning on our lot before they drew a single line. Our kitchen gets sun at breakfast now, which was the one thing I really asked for.</blockquote>
           <cite>Marisa Kovach, Orchard Lane House, 2025</cite>
@@ -548,7 +577,7 @@ fieldset.fld{border:0;margin:0;padding:0}
         </form>
 
         <aside class="tblock" aria-label="Your project, as a drawing title block">
-          <div class="r"><div class="c full firm"><svg viewBox="0 0 28 28" aria-hidden="true"><path class="ln" d="M3 25 V12 L14 4 L25 12 V25 Z M3 25 H25"/><path class="ln b" d="M10 25 V16 H18 V25"/></svg>Halden Wren Architects</div></div>
+          <div class="r"><div class="c full firm"><svg viewBox="0 0 28 28" aria-hidden="true"><path class="ln w2" d="M2 2 H26 V26 H2 Z"/><path class="ln w1" d="M11 2 V26 M11 17 H26"/><path class="ln b w1" d="M11 17 A9 9 0 0 1 20 26"/></svg>Halden Wren Architects</div></div>
           <div class="r"><div class="c full"><small>Project</small><b data-out="project"><span class="empty">Your project</span></b></div></div>
           <div class="r"><div class="c"><small>Client</small><b data-out="client"><span class="empty">Your name</span></b></div><div class="c"><small>Type</small><b data-out="type"><span class="empty">Not picked</span></b></div></div>
           <div class="r"><div class="c"><small>Budget</small><b data-out="budget"><span class="empty">Not picked</span></b></div><div class="c"><small>Start</small><b data-out="start"><span class="empty">Not picked</span></b></div></div>
@@ -627,8 +656,9 @@ function play(g,soundDur){
 
 /* ---------- hero: sun, shadow, crosshair ---------- */
 const heroG=$('#hero-draw'); prep(heroG);
+const ray=$('#ray'), raygrp=$('#raygrp'), raylbl=$('#raylbl');
 const hsvg=$('#hero-svg'), sun=$('#sun'), shadow=$('#shadow'), shadowFill=$('#shadow-fill'), moon=$('#moon'), wins=$$('.win'), hour=$('#hour'), out=$('#sun-out');
-const HOUSE=[[400,380],[400,250],[510,170],[620,250],[620,300],[770,300],[770,380]];
+const HOUSE=[[380,380],[380,196],[804,196],[804,290],[790,290],[790,380]];
 const CX=500,CY=380,RX=440,RY=330, DEPTH=.24;
 function fmt(min){ min=Math.round(min); const H=Math.floor(min/60)%24, m=min%60, ap=H>=12?'PM':'AM', h12=((H+11)%12)+1; return h12+':'+String(m).padStart(2,'0')+' '+ap; }
 // t is 0 at 6 AM sunrise and 1 at 8 PM sunset. A little past either end, the sun sinks below the ground line.
@@ -645,16 +675,21 @@ function render(min){
   const proj=([x,y])=>{const h=CY-y;return [x+h*r,CY+h*DEPTH]};
   const pts=HOUSE.map(proj);
   // the tree casts one too: trunk strip plus canopy
-  const [tx,ty]=proj([250,262]), [bx,by]=proj([250,320]);
-  const crx=50+Math.abs(r)*12, cry=24;
+  const [tx,ty]=proj([190,292]), [bx,by]=proj([190,320]);
+  const crx=52+Math.abs(r)*12, cry=14;
   let d='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')+' Z';
-  d+=` M247 380 L253 380 L${(bx+4).toFixed(1)} ${by.toFixed(1)} L${(bx-4).toFixed(1)} ${by.toFixed(1)} Z`;
+  d+=` M188 380 L192 380 L${(bx+4).toFixed(1)} ${by.toFixed(1)} L${(bx-4).toFixed(1)} ${by.toFixed(1)} Z`;
   d+=` M${(tx-crx).toFixed(1)} ${ty.toFixed(1)} a${crx.toFixed(1)} ${cry} 0 1 0 ${(2*crx).toFixed(1)} 0 a${crx.toFixed(1)} ${cry} 0 1 0 ${(-2*crx).toFixed(1)} 0 Z`;
   shadow.setAttribute('d',d); shadowFill.setAttribute('d',d);
+  const corner=sx<CX?[380,196]:[804,196], tip=corner;
+  ray.setAttribute('x1',sx.toFixed(1)); ray.setAttribute('y1',sy.toFixed(1)); ray.setAttribute('x2',tip[0].toFixed(1)); ray.setAttribute('y2',tip[1].toFixed(1));
+  raygrp.style.opacity=up>0?'':'0'; ray.style.opacity=up*(Math.abs(r)>.15?1:0);
+  const deg=Math.round(Math.atan2(CY-sy,Math.abs(510-sx)+1)*180/Math.PI);
+  raylbl.textContent=deg+'° sun'; raylbl.setAttribute('x',(sx+(sx<CX?16:-16)).toFixed(1)); raylbl.setAttribute('y',(sy+30).toFixed(1)); raylbl.setAttribute('text-anchor',sx<CX?'start':'end'); raylbl.style.opacity=up;
   const strength=up*(.75+.25*Math.sin(Math.PI*clamp(t)));
   shadow.style.opacity=strength.toFixed(2); shadowFill.style.opacity=(strength*.2).toFixed(3);
   const dusk=clamp(1-(Math.min(t,1-t)+.02)/.1);
-  wins.forEach(w=>w.style.opacity=(dusk*.85).toFixed(2));
+  wins.forEach(w=>w.style.opacity=(dusk*.42).toFixed(2));
   moon.style.opacity=(clamp(1-up)*.8).toFixed(2);
   const day=t>=0&&t<=1;
   const desc=!day?'After dark, lights on inside.':t<.15?'Low sun from the east, long shadows.':t<.42?'Morning light on the front windows.':t<.58?'Midday, short shadows.':t<.86?'Afternoon sun from the west.':'Evening, long shadows and the lights coming on.';
@@ -702,7 +737,7 @@ fig.addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse') return;
   const b=fig.getBoundingClientRect(), x=e.clientX-b.left, y=e.clientY-b.top, p=svgPt(e);
   xH.style.top=y+'px'; xV.style.left=x+'px';
-  xb.textContent=ftin((p.x-400)/(370/36))+' , '+ftin((380-p.y)/(370/36));
+  xb.textContent=ftin((p.x-380)/10)+' , '+ftin((380-p.y)/10);
   xb.style.left=Math.min(x+10,b.width-130)+'px'; xb.style.top=Math.max(y-28,0)+'px';
 });
 function fitHero(){ hsvg.setAttribute('viewBox',innerWidth<=760?'110 30 780 470':'0 0 1000 490'); }
@@ -714,9 +749,9 @@ heroIO.observe(fig);
 /* ---------- work ledger ---------- */
 const PROJECTS=[
   {y:2025,n:'Orchard Lane House',k:'New house',p:'Millbrook',s:'2,400 sq ft',note:'A family of five on a narrow lot with one big oak. The kitchen faces east so breakfast gets the morning sun.',
-   d:'M20 220 H380|M120 220 V140 L190 90 L260 140 V220|M112 146 L190 86 L268 146|M260 170 H330 V220 M254 170 H336|M140 150 H175 V200 H140 Z M157 150 V200|M210 150 H240 V178 H210 Z|M285 220 V185 H303 V220|M80 220 V182 M80 140 C58 140 54 166 64 176 C70 190 94 190 98 176 C108 166 102 140 80 140 Z'},
+   d:'M20 220 H380|M90 220 V118 H232 V220|M232 120 H322 V170 H232|M86 118 H326 M86 121 H326|M100 128 H220 V150 H100 Z M130 128 V150 M160 128 V150 M190 128 V150|M102 220 V176 H120 V220 M138 172 H220 V205 H138 Z M179 172 V205|M250 130 H302 V156 H250 Z M276 130 V156|M238 170 V220 M316 170 V220 M253 170 V220 M269 170 V220 M285 170 V220 M300 170 V220|M348 199 a4 4 0 1 0 .1 0 M348 207 V214 M348 214 L345 220 M348 214 L351 220'},
   {y:2024,n:'Kestrel Street Addition',k:'Kitchen and studio addition',p:'Millbrook',s:'680 sq ft',note:'A glass-walled kitchen and painting studio added to the back of a 1920s house without touching the front.',
-   d:'M20 220 H380|M70 220 V120 H190 V220|M60 120 L130 80 L200 120|M90 140 H112 V170 H90 Z M150 140 H172 V170 H150 Z M90 182 H112 V212 H90 Z|M190 220 V150 H330 V220 M184 150 H336|M215 158 V220 M245 158 V220 M275 158 V220 M305 158 V220'},
+   d:'M20 220 H380|M60 220 V130 L120 92 L180 130 V220|M180 220 V150 H332 V220 M176 150 H336 M176 153 H336|M82 146 H100 V174 H82 Z M140 146 H158 V174 H140 Z M82 186 H100 V214 H82 Z M140 186 H158 V220|M205 153 V220 M230 153 V220 M255 153 V220 M280 153 V220 M305 153 V220 M180 166 H332'},
   {y:2023,n:'Fenwick Branch Library',k:'Renovation',p:'Fenwick',s:'9,800 sq ft',note:'We opened up the roof with a row of north-facing skylights. The reading room no longer needs lights on during the day.',
    d:'M20 220 H380|M40 220 V140 H360 V220|M40 140 L80 106 V140 L120 106 V140 L160 106 V140 L200 106 V140 L240 106 V140 L280 106 V140 L320 106 V140 L360 106 V140|M70 220 V160 M110 220 V160 M150 220 V160 M250 220 V160 M290 220 V160 M330 220 V160|M180 220 V168 H220 V220'},
   {y:2022,n:'Two Barns',k:'Barn conversion',p:'Ashby',s:'3,100 sq ft',note:'Two 1890s hay barns joined by a glass link. One holds the bedrooms, the other one big room.',
@@ -730,7 +765,7 @@ let cur=-1;
 function showProject(i,sound){
   if(i===cur) return; cur=i; const p=PROJECTS[i];
   $$('button',ledger).forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));
-  pic.innerHTML=p.d.split('|').map((d,j)=>`<path class="ln${j===0?' b':''}" style="--d:${(j*.12).toFixed(2)}s" d="${d}"/>`).join('');
+  pic.innerHTML=p.d.split('|').map((d,j)=>`<path class="ln ${j===0?'w3':j===1?'w2':'w1'}" style="--d:${(j*.12).toFixed(2)}s" d="${d}"/>`).join('');
   prep(pic); play(pic,sound?1:0);
   $('[data-cap-name]').textContent=p.n; $('[data-cap-place]').textContent=p.s; $('[data-cap-note]').textContent=p.note;
 }
@@ -780,7 +815,7 @@ const TEAM=[
   {n:'Priya Natarajan',r:'Project architect',b:'Draws the permit sets and keeps the details honest. Ask her about windows if you have an hour.',i:'PN'},
   {n:'Theo Brandt',r:'Drafting and models',b:'Builds the cardboard models we bring to the second meeting. Most clients keep them.',i:'TB'}
 ];
-$('[data-team]').innerHTML=TEAM.map((t,k)=>`<div class="who"><svg viewBox="0 0 88 88" aria-hidden="true"><rect class="ln thin" x="1" y="1" width="86" height="86" style="stroke:var(--line)"/><path class="ln ${k%2?'b':''}" d="M14 74 V40 L44 18 L74 40 V74 Z"/><text x="44" y="62" text-anchor="middle" style="font-size:20px;font-weight:600;fill:var(--ink);font-stretch:115%">${t.i}</text></svg><h3>${t.n}</h3><div class="role">${t.r}</div><p>${t.b}</p></div>`).join('');
+$('[data-team]').innerHTML=TEAM.map((t,k)=>`<div class="who"><svg viewBox="0 0 88 88" aria-hidden="true"><rect x="0.5" y="0.5" width="87" height="87" style="fill:var(--bg);stroke:var(--line)"/><path class="ln b w1" d="M0 12 H8 M12 0 V8 M88 76 H80 M76 88 V80"/><text x="44" y="51" text-anchor="middle" style="font-size:20px;font-weight:600;fill:var(--ink);font-stretch:115%">${t.i}</text></svg><h3>${t.n}</h3><div class="role">${t.r}</div><p>${t.b}</p></div>`).join('');
 
 /* ---------- fees calculator ---------- */
 const PHASES=[['Schematic design',15],['Design development',20],['Construction drawings and permit',40],['Construction visits',25]];
