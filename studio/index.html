@@ -111,24 +111,24 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .xhair .h{left:0;right:0;height:1px}
 .xhair .v{top:0;bottom:0;width:1px}
 .xhair b{position:absolute;font:500 12.5px/1 var(--font);color:var(--blue);background:var(--bg);padding:4px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.sunbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-top:6px}
+.sunbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-top:6px}
 .sunbar label{font-size:15px;font-weight:600;white-space:nowrap}
 .sunbar output{font-size:15px;color:var(--ink2)}
 .sunbar output b{color:var(--ink);font-variant-numeric:tabular-nums}
-.redraw{background:none;border:0;color:var(--blue);font:500 15px var(--font);cursor:pointer;min-height:40px;white-space:nowrap}
+.redraw{grid-column:2;grid-row:1;background:none;border:0;color:var(--blue);font:500 15px var(--font);cursor:pointer;min-height:40px;white-space:nowrap}
 .redraw:hover{text-decoration:underline}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--line),var(--sun) 50%,var(--line))}
 input[type=range]::-moz-range-track{height:2px;background:linear-gradient(90deg,var(--line),var(--sun) 50%,var(--line))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
-.sunrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center}
+.sunrow{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,24em);gap:4px 18px;align-items:center}
+.sunrow output{min-height:3.2em;display:flex;align-items:center}
+.sunrow output b{margin-right:.35em}
 @media(max-width:760px){
   .hero-head{grid-template-columns:minmax(0,1fr)}
   .fig-hero{height:auto;aspect-ratio:780/470}
-  .sunbar{grid-template-columns:minmax(0,1fr)}
   .sunrow{grid-template-columns:minmax(0,1fr)}
-  .redraw{justify-self:start;padding:0}
 }
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-block:28px 8px}
 .facts div{border-left:1px solid var(--line);padding-left:16px}
@@ -676,12 +676,24 @@ hour.addEventListener('input',()=>goTo(+hour.value));
 function svgPt(e){ const p=hsvg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(hsvg.getScreenCTM().inverse()); }
 // dragging follows the pointer's left-right position only, so the sun can't flip to the other end of the sky
 let dragging=false;
-function dragTo(e){ const p=svgPt(e), a=Math.acos(clamp((p.x-CX)/RX,-1,1)), t=1-a/Math.PI, min=Math.round((6+t*14)*60); hour.value=min; goTo(min); }
+// The sun follows the point on its arc nearest the pointer. The grab offset keeps it from jumping on the first move,
+// and each new angle is unwrapped next to the last one, so dipping below the ground line can't flip it across the sky.
+let grab={dx:0,dy:0}, dragA=0;
+function sunAngle(min){ return Math.PI*(1-clamp(tOf(min))); }
+function dragStart(e){ const p=svgPt(e), a=sunAngle(shown); dragA=a; grab={dx:CX+RX*Math.cos(a)-p.x, dy:CY-RY*Math.sin(a)-p.y}; }
+function dragTo(e){
+  const p=svgPt(e), nx=(p.x+grab.dx-CX)/RX, ny=Math.max(0,(CY-(p.y+grab.dy))/RY);   // below the ground line counts as on it
+  if(Math.hypot(nx,ny)<.25) return;               // too close to the middle of the arc to read a direction
+  let a=Math.atan2(ny,nx);
+  for(const c of [a+2*Math.PI,a-2*Math.PI]) if(Math.abs(c-dragA)<Math.abs(a-dragA)) a=c;
+  dragA=a=clamp(a,0,Math.PI);
+  const min=Math.round((6+(1-a/Math.PI)*14)*60); hour.value=min; goTo(min);
+}
 // listeners live on the window while dragging, so the drag holds even when the pointer slides off the sun
 const onDrag=e=>{ if(!dragging) return; e.preventDefault(); dragTo(e); };
 const endDrag=()=>{ dragging=false; document.documentElement.classList.remove('sun-drag'); removeEventListener('pointermove',onDrag); };
 sun.addEventListener('pointerdown',e=>{ if(e.button>0) return; e.preventDefault(); dragging=true; document.documentElement.classList.add('sun-drag');
-  addEventListener('pointermove',onDrag,{passive:false}); addEventListener('pointerup',endDrag,{once:true}); addEventListener('pointercancel',endDrag,{once:true}); dragTo(e); });
+  addEventListener('pointermove',onDrag,{passive:false}); addEventListener('pointerup',endDrag,{once:true}); addEventListener('pointercancel',endDrag,{once:true}); dragStart(e); });
 addEventListener('blur',endDrag);
 // crosshair with feet-and-inches readout (scale: 370px = 36 ft)
 const fig=$('[data-hero]'), xh=$('.xhair',fig), xb=$('b',xh), xH=$('.h',xh), xV=$('.v',xh);
