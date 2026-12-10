@@ -66,7 +66,7 @@ html{scroll-behavior:smooth}
 main section > p:first-child, .hero-name + p { text-shadow: 0 1px 10px rgba(2,11,18,0.95), 0 0 3px rgba(2,11,18,0.9) }
 .resurface { transition: opacity 0.45s ease }
 .card div[style*="space-between"] { gap: 12px } .card div[style*="space-between"] > span:last-child { white-space: nowrap }
-@media (max-width: 700px) { html.scroll-down:not(.near-end) .resurface { opacity: 0 !important; pointer-events: none } }
+
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
 .log-new { animation: log-pulse 0.9s ease-out } .log-new2 { animation: log-pulse2 0.9s ease-out }
 @keyframes log-pulse2 { 0% { box-shadow: 0 0 0 0 var(--accent) } 100% { box-shadow: 0 0 0 10px rgba(0,0,0,0) } }
@@ -152,7 +152,7 @@ html.ui-ghost .hdr { box-shadow: none }
 @media (max-width: 560px) { .hire { padding: 22px !important } .hire h3 { font-size: 28px !important } }
 @media (max-width: 560px) { .examples { padding: 18px !important } .examples h3 { font-size: 28px !important } .examples article.card { padding: 0 !important; gap: 0 !important } .examples article.card > div { padding: 18px !important } }
 @media (max-width: 560px) {
-  .resurface { width: 62px !important; height: 62px !important; right: 14px !important; bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important; font-size: 8px !important; letter-spacing: 0.08em !important }
+  .resurface { width: 66px !important; height: 66px !important; right: 14px !important; bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; font-size: 9px !important; letter-spacing: 0.06em !important }
   .resurface svg { width: 16px; height: 16px }
   .hero-name { font-size: 56px !important }
   main section > h2 { font-size: 40px !important; margin-bottom: 24px !important }
@@ -194,11 +194,35 @@ main h1, main h2, main section > p { text-shadow: 0 0 2px var(--bg), 0 2px 18px 
 .resurface:hover { animation: bubble-wobble 0.6s ease-in-out; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.6) 0 7%, rgba(255,255,255,0) 8%), radial-gradient(circle at 50% 50%, var(--deep) 40%, var(--mid) 100%) !important }
 .resurface .burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none }
 .resurface .burst i { position: absolute; left: calc(var(--s) / -2); top: calc(var(--s) / -2); width: var(--s); height: var(--s); border-radius: 50%; border: 1.5px solid var(--hi); background: radial-gradient(circle at 32% 30%, rgba(255,255,255,0.5) 0 18%, rgba(255,255,255,0) 22%); opacity: 0; animation: bubble-burst 0.9s ease-out var(--d) forwards }
+/* Back to the surface: a lit air bubble with a steady trail of bubbles rising off it,
+   a slow sonar pulse and a label tag that says where it goes and how far up that is. */
+.resurface { box-shadow: 0 0 26px color-mix(in srgb, var(--hi) 45%, transparent), inset 0 0 18px rgba(255,255,255,0.1) !important }
+.resurface::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--hi); opacity: 0; animation: rs-ping 2.8s ease-out 1s infinite; pointer-events: none }
+@keyframes rs-ping { 0% { transform: scale(1); opacity: 0.7 } 100% { transform: scale(1.7); opacity: 0 } }
+.resurface svg { color: var(--hi) }
+.rs-trail { position: absolute; left: 50%; top: 4px; width: 0; height: 0; pointer-events: none }
+.rs-trail i { position: absolute; left: calc(var(--x) - var(--s) / 2); top: 0; width: var(--s); height: var(--s); border-radius: 50%; border: 1.5px solid var(--hi); background: radial-gradient(circle at 32% 30%, rgba(255,255,255,0.6) 0 18%, rgba(255,255,255,0) 24%); opacity: 0; animation: rs-rise 3.2s ease-in var(--d) infinite }
+@keyframes rs-rise { 0% { transform: translate(0, 0) scale(0.5); opacity: 0 } 15% { opacity: 0.9 } 50% { transform: translate(5px, -60px) scale(0.9) } 100% { transform: translate(-4px, -130px) scale(1.05); opacity: 0 } }
+.rs-tag { position: absolute; right: calc(100% + 14px); top: 50%; transform: translateY(-50%); display: flex; align-items: baseline; gap: 8px; padding: 9px 13px; white-space: nowrap; background: var(--hi); color: var(--bg); font-size: 12px; letter-spacing: 0.08em; box-shadow: 0 4px 18px rgba(0,0,0,0.4); transition: opacity 0.35s ease, transform 0.35s ease }
+.rs-tag::after { content: ''; position: absolute; left: 100%; top: 50%; margin-top: -6px; border: 6px solid transparent; border-left-color: var(--hi) }
+.rs-tag b { font-weight: 700; opacity: 0.75 }
+.resurface:hover .rs-tag { transform: translate(-4px, -50%) }
+@media (max-width: 700px) {
+  .rs-tag { font-size: 11px; padding: 8px 11px; right: calc(100% + 10px) }
+  html.scroll-down:not(.near-end) .rs-tag { opacity: 0; transform: translate(8px, -50%) }
+  html.scroll-down:not(.near-end) .resurface { opacity: 0.6 }
+  html.scroll-down:not(.near-end) .rs-trail, html.scroll-down:not(.near-end) .resurface::after { display: none }
+}
+html.ui-ghost .resurface::after, html.ui-ghost .rs-trail { display: none }
+.surface-end { pointer-events: auto; position: relative; display: inline-flex; align-items: center; gap: 12px; align-self: flex-start; margin: 72px 0 0; min-height: 52px; padding: 0 24px; border: 2px solid var(--hi); color: var(--hi); text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--panel); transition: background 0.25s, color 0.25s }
+.surface-end:hover, .surface-end:focus-visible { background: var(--hi); color: var(--bg) }
+.surface-end svg { transition: transform 0.3s cubic-bezier(.2,1.6,.4,1) } .surface-end:hover svg { transform: translateY(-4px) }
+@media (max-width: 700px) { .surface-end { align-self: stretch; justify-content: center; font-size: 14px } .surface-end + p { margin-bottom: 96px !important } }
 @keyframes bubble-pop { 0% { transform: scale(0.1); opacity: 0 } 55% { transform: scale(1.14); opacity: 1 } 75% { transform: scale(0.94) } 100% { transform: scale(1) } }
 @keyframes bubble-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
 @keyframes bubble-wobble { 0% { transform: scale(1, 1) } 30% { transform: scale(1.08, 0.94) } 60% { transform: scale(0.96, 1.05) } 100% { transform: scale(1, 1) } }
 @keyframes bubble-burst { 0% { transform: translate(0, 0) scale(0.3); opacity: 0.95 } 70% { opacity: 0.8 } 100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0 } }
-@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .card{transition:none} .resurface, .resurface .burst i, .specimen, .spec-wrap .pop i, .g-mark .ring, .dz, .dz-back, .gal-slide, .gal-thumb, .unlock, .intro, .intro *, .surface, .surf-bubbles i{animation:none !important} .g-item, .g-name, .g-tick{transition:none !important} .spec-wrap .pop{display:none} .log-pop{display:none} .logbook.leave{animation:none} .resurface .burst{display:none} .sc-meadow, .sc-forest{transition:none !important} }
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .card{transition:none} .resurface, .resurface .burst i, .specimen, .spec-wrap .pop i, .g-mark .ring, .dz, .dz-back, .gal-slide, .gal-thumb, .unlock, .intro, .intro *, .surface, .surf-bubbles i{animation:none !important} .g-item, .g-name, .g-tick{transition:none !important} .spec-wrap .pop{display:none} .log-pop{display:none} .logbook.leave{animation:none} .resurface .burst{display:none} .resurface::after, .rs-trail{display:none} .sc-meadow, .sc-forest{transition:none !important} }
 </style>
 </helmet>
 <div style="--bg: {{p.bg}}; --deep: {{p.deep}}; --mid: {{p.mid}}; --hi: {{p.hi}}; --ink: {{p.ink}}; --dim: {{p.dim}}; --accent: {{p.accent}}; --panel: {{p.panel}}; --line: {{p.line}}; position: relative; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: 'Bricolage Grotesque', system-ui, sans-serif; overflow-x: hidden">
@@ -255,10 +279,12 @@ main h1, main h2, main section > p { text-shadow: 0 0 2px var(--bg), 0 2px 18px 
 </nav>
 
 <sc-if value="{{showSurface}}" hint-placeholder-val="{{false}}">
-<a href="#surface" class="resurface" aria-label="Resurface: back to the top" style="position: fixed; right: 32px; bottom: 32px; z-index: 5; width: 84px; height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 50%; border: 1.5px solid var(--hi); color: var(--hi); text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.55) 0 7%, rgba(255,255,255,0) 8%), radial-gradient(circle at 70% 78%, rgba(255,255,255,0.18) 0 5%, rgba(255,255,255,0) 6%), radial-gradient(circle at 50% 50%, var(--panel) 52%, var(--deep) 100%)">
+<a href="#surface" class="resurface" aria-label="Back to the surface (top of the page)" style="position: fixed; right: 32px; bottom: 32px; z-index: 5; width: 88px; height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 50%; border: 2px solid var(--hi); color: var(--ink); text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.7) 0 7%, rgba(255,255,255,0) 8%), radial-gradient(circle at 70% 78%, rgba(255,255,255,0.22) 0 5%, rgba(255,255,255,0) 6%), radial-gradient(circle at 50% 42%, var(--mid) 0%, var(--deep) 78%)">
+<span class="rs-trail" aria-hidden="true"><i style="--x: -14px; --s: 9px; --d: 0s"></i><i style="--x: 8px; --s: 6px; --d: 0.9s"></i><i style="--x: -4px; --s: 11px; --d: 1.7s"></i><i style="--x: 14px; --s: 5px; --d: 2.4s"></i></span>
+<span class="rs-tag" aria-hidden="true">Back to the surface <b>↑ {{surfLeft}}</b></span>
 <span class="burst" aria-hidden="true"><i style="--dx: -58px; --dy: -40px; --s: 14px; --d: 0.0s"></i><i style="--dx: -30px; --dy: -74px; --s: 9px; --d: 0.05s"></i><i style="--dx: 10px; --dy: -86px; --s: 12px; --d: 0.02s"></i><i style="--dx: 46px; --dy: -62px; --s: 8px; --d: 0.08s"></i><i style="--dx: 64px; --dy: -18px; --s: 11px; --d: 0.04s"></i><i style="--dx: -70px; --dy: 6px; --s: 7px; --d: 0.1s"></i><i style="--dx: -44px; --dy: 46px; --s: 10px; --d: 0.06s"></i><i style="--dx: 30px; --dy: 52px; --s: 7px; --d: 0.12s"></i><i style="--dx: 0px; --dy: -56px; --s: 6px; --d: 0.15s"></i><i style="--dx: -16px; --dy: -100px; --s: 5px; --d: 0.18s"></i></span>
-<svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17V5M5.5 10.5L11 5l5.5 5.5"></path></svg>
-<span>Resurface</span></a>
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17V5M5.5 10.5L11 5l5.5 5.5"></path></svg>
+<span>Surface</span></a>
 </sc-if>
 <sc-if value="{{tagOn}}" hint-placeholder-val="{{false}}">
 <div class="spec-wrap {{tagLeave}}" ref="{{tagRef}}" style="position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; will-change: transform">
@@ -709,7 +735,8 @@ main h1, main h2, main section > p { text-shadow: 0 0 2px var(--bg), 0 2px 18px 
 </sc-if>
 </sc-if>
 </div>
-<p style="margin: 96px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim)">Max depth logged: 10,935 m · Challenger Deep · © 2026 Maxyo66</p>
+<a href="#surface" class="surface-end"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17V5M5.5 10.5L11 5l5.5 5.5"></path></svg>Swim back to the surface</a>
+<p style="margin: 40px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim)">Max depth logged: 10,935 m · Challenger Deep · © 2026 Maxyo66</p>
 </section>
 
 </main>
@@ -5547,7 +5574,7 @@ void main() {
       suOpen: !this.state.suSent, suSent: this.state.suSent,
       onSuEmail: (e) => this.setState({ suEmail: e.target.value }),
       onSuSend: () => this.setState({ suSent: true }),
-      showSurface: (this.state.zone || 0) > 0,
+      showSurface: (this.state.zone || 0) > 0, surfLeft: Math.round(this.state.meters || 0).toLocaleString('en-US') + ' m',
       lureOn: (this.state.zone || 0) === 0 && !this.state.surface && !this.state.intro, openSurface: this.openSurface, surfMove: this.surfaceMove, surfLeave: this.surfaceLeave,
       surfOn: !!this.state.surface, surfDir: this.state.surface || '', surfRef: this.setSurfCv, surfDown: this.surfaceDown, surfUp: this.surfaceUp, cycleSeason: this.cycleSeason, seasonLabel: (this.SEASONS[this.seasonKey()] || {}).label || '', closeSurface: this.closeSurface,
       sceneCls: this.state.scene || 'meadow', forRef: this.setForCv, forDown: this.forestDown, forUp: this.forestUp, forMove: this.forestMove, forLeave: this.forestLeave, forCtx: this.forCtx,
