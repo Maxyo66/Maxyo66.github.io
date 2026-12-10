@@ -85,9 +85,14 @@ h2{font-family:var(--fd);font-weight:400;font-size:clamp(1.5rem,3.6vw,2.2rem);ma
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-variant-numeric:tabular-nums}
 #fps b{font-size:20px;line-height:1.1;color:var(--lime)}
 #fps small{font-size:10.5px;color:var(--muted)}
-footer.end{margin-top:48px;color:var(--muted);font-size:13px;max-width:70ch}
+footer.end{margin-top:48px;color:var(--muted);font-size:12px;max-width:70ch;opacity:.7}
+footer.end summary{cursor:pointer;width:max-content}
 @media (max-width:520px){ .card canvas{height:160px} h2{margin-top:36px} }
 a.back{justify-self:start;font-family:var(--fm);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}a.back:hover,a.back:focus-visible{color:var(--fg)}
+.totop{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:200;width:44px;height:44px;border-radius:999px;display:grid;place-items:center;cursor:pointer;color:var(--fg);background:#1a1030e6;border:1px solid #ffffff2e;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 20px #0000003d;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s}
+.totop.show{opacity:1;visibility:visible;transform:none}
+.totop:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.totop svg{width:20px;height:20px}
 </style>
 
 <div class="wrap">
@@ -119,7 +124,7 @@ a.back{justify-self:start;font-family:var(--fm);font-size:13px;font-weight:700;l
   </div>
   <div class="tgrid" id="tgrid"></div>
 
-  <footer class="end">Calligraphy stroke order from KanjiVG by Ulrich Apel (CC BY-SA 3.0). Fist artwork from Microsoft Fluent Emoji (MIT License). Built on Canvas 2D with pre-rendered glow sprites, no shadow blur, and one shared animation loop that only draws what is on screen. If the frame rate dips, the page lowers its render resolution on its own. The counter in the corner shows the live rate and how many milliseconds each frame takes to draw.</footer>
+  <footer class="end"><details><summary>Credits</summary>Stroke order: KanjiVG by Ulrich Apel (CC BY-SA 3.0). Fist art: Microsoft Fluent Emoji (MIT).</details></footer>
 </div>
 <div id="fps" aria-live="off"><b id="fpsN">-- fps</b><small id="fpsS">measuring…</small></div>
 
@@ -978,5 +983,7 @@ document.addEventListener('visibilitychange',()=>{last=performance.now();if(docu
 })();
 </script>
 
+<button class="totop" id="toTop" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script>(()=>{const b=document.getElementById('toTop');if(!b)return;const rm=matchMedia('(prefers-reduced-motion: reduce)');const u=()=>b.classList.toggle('show',scrollY>innerHeight*.8);addEventListener('scroll',u,{passive:true});u();b.addEventListener('click',()=>scrollTo({top:0,behavior:rm.matches?'auto':'smooth'}));})();</script>
 </body>
 </html>
