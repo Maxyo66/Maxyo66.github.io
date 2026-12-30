@@ -3328,6 +3328,9 @@ void main() {
   }
   ghostTick(now) {
     const S = this.state, hidden = S.surface ? S.surfTextOff : S.textOff;
+    // Arriving somewhere new shows its buttons first, so nobody misses the way back.
+    const at = (S.surface || '') + (S.scene || '');
+    if (at !== this.uiAt) { this.uiAt = at; if (!hidden) this.wakeUi(); }
     const busy = S.logOpen || S.moreOpen || S.dz || now - (this.uiPoke || 0) <= (hidden ? 2600 : 3500);
     let want = busy ? '' : hidden ? 'ghost' : 'soft';
     if (want === (this.uiRest || '')) return;
@@ -3377,6 +3380,7 @@ void main() {
     const CHROME = this.UI_BITS;
     this.uiPoke = performance.now() + 5000; // a longer first look when the page opens
     this.onChromeDown = (e) => {
+      this.swallowTap = false;
       const hit = e.target && e.target.closest && e.target.closest(CHROME);
       if (!hit) return;
       if (this.uiRest && e.pointerType !== 'mouse' && +getComputedStyle(hit).opacity < 0.35) { this.swallowTap = true; clearTimeout(this.swallowT); this.swallowT = setTimeout(() => { this.swallowTap = false; }, 700); e.preventDefault(); }
