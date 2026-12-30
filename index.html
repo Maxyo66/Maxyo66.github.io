@@ -3384,12 +3384,12 @@ void main() {
     };
     this.onChromeClick = (e) => { if (this.swallowTap) { this.swallowTap = false; e.preventDefault(); e.stopPropagation(); } };
     this.onChromeOver = (e) => { if (e.pointerType === 'mouse' && e.target && e.target.closest && e.target.closest(CHROME)) this.wakeUi(); };
-    window.addEventListener('pointerdown', this.onChromeDown, true);
-    window.addEventListener('click', this.onChromeClick, true);
-    window.addEventListener('pointerover', this.onChromeOver, true);
     this.onUiKey = (e) => { if (e.type === 'focusin' ? e.target.closest && e.target.closest(CHROME) && e.target.matches(':focus-visible') : e.key === 'Tab') this.wakeUi(); };
     window.addEventListener('keydown', this.onUiKey, true);
     window.addEventListener('focusin', this.onUiKey);
+    window.addEventListener('pointerdown', this.onChromeDown, true);
+    window.addEventListener('click', this.onChromeClick, true);
+    window.addEventListener('pointerover', this.onChromeOver, true);
     this.onKey = (e) => { this.konamiKey(e.key || ''); if (!this.state.dz) return; if (e.key === 'ArrowRight') this.galStep(1); else if (e.key === 'ArrowLeft') this.galStep(-1); else if (e.key === 'Escape') this.closeDossier(); };
     window.addEventListener('keydown', this.onKey);
     // The tag is pinned where you clicked, so it gets out of the way the moment
