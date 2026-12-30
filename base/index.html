@@ -1224,7 +1224,8 @@ html:not(.editing) .ed-toast{top:auto;bottom:80px}
     settle(b.id);
   });
 
-  if (!store.get(TIP)) setTimeout(() => toast('This page is a template. Press Edit layout (or E) to rearrange it.', 5000), 900);
+  // Skipped on phones, where it covered the page's main button.
+  if (!store.get(TIP) && innerWidth >= 720) setTimeout(() => toast('This page is a template. Press Edit layout (or E) to rearrange it.', 5000), 900);
 })();
 </script>
 </body>

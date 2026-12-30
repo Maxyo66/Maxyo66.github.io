@@ -3648,7 +3648,7 @@ void main() {
     fetch('https://formsubmit.co/ajax/abyssalsharksgame@gmail.com', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ _subject: 'Playtest sign-up: ' + chosen.join(', '), _template: 'table', _captcha: 'false', email, 'Wants to try': chosen.join(', '), 'Signed up from': 'maxyo66 portfolio' })
-    }).then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok && String(j.success) !== 'false' })))
+    }).then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok && String(j.success) === 'true' && !/activat/i.test(j.message || '') })))
       .then(({ ok }) => this.setState(ok ? { suSending: false, suSent: true } : { suSending: false, suError: true }))
       .catch(() => this.setState({ suSending: false, suError: true }));
   }
