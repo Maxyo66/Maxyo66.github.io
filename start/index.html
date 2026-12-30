@@ -58,6 +58,7 @@ label.f small,.group small{font-weight:400;color:var(--dim);font-size:13px}
 .req{color:var(--accent)}
 input[type=text],input[type=email],input[type=tel],input[type=url],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
 textarea{resize:vertical;min-height:84px}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--accent);border-width:2px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hi);box-shadow:0 0 0 3px color-mix(in srgb,var(--hi) 22%,transparent)}
 .group{display:grid;gap:8px}
 .group>span{font-weight:600;font-size:15px}
@@ -300,28 +301,34 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hi);box-
   }
 
   // ---- Draft saved on this device only ----
-  function collect() {
+  function collect(sending) {
     const data = {};
     for (const el of form.elements) {
       if (!el.name || el.name === '_honey') continue;
+      if (sending && el.closest('[hidden]')) continue; // an answer to a question that no longer applies
       if (el.type === 'checkbox') { if (el.checked) (data[el.name] = data[el.name] || []).push(el.value); }
       else if (el.type === 'radio') { if (el.checked) data[el.name] = el.value; }
       else if (el.value.trim()) data[el.name] = el.value.trim();
     }
     return data;
   }
-  let saveT;
-  function save() {
-    clearTimeout(saveT);
-    saveT = setTimeout(() => {
-      try { localStorage.setItem(KEY, JSON.stringify(collect())); saved.textContent = 'Draft saved on this device'; } catch (e) {}
-    }, 400);
+  let saveT = 0;
+  function saveNow() {
+    clearTimeout(saveT); saveT = 0;
+    try { localStorage.setItem(KEY, JSON.stringify(collect())); saved.textContent = 'Draft saved on this device'; } catch (e) {}
   }
+  function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 400); }
+  // Closing the tab or switching apps right after typing keeps the last words too.
+  addEventListener('pagehide', () => { if (saveT) saveNow(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && saveT) saveNow(); });
   function restore() {
     let d; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
     if (!d) return;
     for (const el of form.elements) {
-      if (!el.name || !(el.name in d)) continue;
+      if (!el.name || el.name === '_honey') continue;
+      // A box you unticked isn't in the draft, so clear it instead of keeping the default.
+      if (el.type === 'checkbox' && !(el.name in d)) { el.checked = false; continue; }
+      if (!(el.name in d)) continue;
       const v = d[el.name];
       if (el.type === 'checkbox') el.checked = [].concat(v).includes(el.value);
       else if (el.type === 'radio') el.checked = v === el.value;
@@ -331,7 +338,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hi);box-
   }
 
   restore(); sections(); domain(); progress();
-  form.addEventListener('input', () => { progress(); save(); });
+  form.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid') === 'true') e.target.removeAttribute('aria-invalid'); progress(); save(); });
   form.addEventListener('change', () => { sections(); domain(); progress(); save(); });
 
   // ---- Send through FormSubmit to Max's inbox; fall back to an email if that fails ----
@@ -339,12 +346,21 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hi);box-
   function asText(data) { return Object.entries(data).map(([k, v]) => k + ': ' + [].concat(v).join(', ')).join('\n'); }
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const need = [...form.querySelectorAll('[required]')].find(f => !f.value.trim() || (f.type === 'email' && !/^\S+@\S+\.\S+$/.test(f.value)));
-    if (need) { say('Just need your name, business, a working email and a line about what you do.', 'err'); need.focus(); return; }
+    const ASK = { Name: 'your name', Business: 'your business name', email: 'your email', 'What we do': 'a line about what you do' };
+    const empty = [], req = [...form.querySelectorAll('[required]')];
+    const badMail = f => f.type === 'email' && f.value.trim() && !/^\S+@\S+\.\S+$/.test(f.value.trim());
+    const need = req.filter(f => { const no = !f.value.trim(); if (no) empty.push(ASK[f.name]); const bad = no || badMail(f); f.setAttribute('aria-invalid', bad); return bad; });
+    if (need.length) {
+      const list = empty.length > 1 ? empty.slice(0, -1).join(', ') + ' and ' + empty[empty.length - 1] : empty[0];
+      say((list ? 'I still need ' + list + '.' : '') + (need.some(badMail) ? (list ? ' ' : '') + 'That email address looks off. Can you check it?' : ''), 'err');
+      need[0].focus(); return;
+    }
     if (form.querySelector('[name="_honey"]').value) { done(); return; }
-    const data = collect(), btn = form.querySelector('[type=submit]');
+    if (saveT) saveNow();
+    const data = collect(true), btn = form.querySelector('[type=submit]');
     const body = { _subject: 'New site intake: ' + data.Business, _template: 'table', _captcha: 'false', _replyto: data.email };
     for (const [k, v] of Object.entries(data)) body[k] = [].concat(v).join(', ');
+    if (btn.disabled) return;
     btn.disabled = true; say('Sending…');
     try {
       const r = await fetch('https://formsubmit.co/ajax/abyssalsharksgame@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });

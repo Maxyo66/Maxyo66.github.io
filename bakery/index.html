@@ -6,6 +6,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <title>Rise &amp; Crumb</title>
 <meta name="description" content="A neighborhood bakery with a wood-fired oven. Sourdough, morning pastries, and pre-orders for pickup.">
+<meta data-editor property="og:title" content="Rise &amp; Crumb">
+<meta data-editor property="og:description" content="A neighborhood bakery with a wood-fired oven. Sourdough, morning pastries, and pre-orders for pickup.">
+<meta data-editor property="og:type" content="website">
+<meta data-editor property="og:url" content="https://maxyo66.github.io/bakery/">
+<meta data-editor property="og:image" content="https://maxyo66.github.io/bakery/cover.jpg">
+<meta data-editor property="og:image:width" content="1200">
+<meta data-editor property="og:image:height" content="630">
+<meta data-editor property="og:image:alt" content="A bakery site with a brick oven and a next-batch timer">
+<meta data-editor name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fbf3e6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -797,8 +806,11 @@ html:not(.editing) .ed-toast{top:auto;bottom:80px}
   const totalEl = form.querySelector('[data-runtime="total"]'), status = form.querySelector('[data-order-status]');
   const summary = form.querySelector('[data-order-summary]'), day = form.querySelector('[name="pickup-day"]');
   const money = n => '$' + n.toFixed(2);
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); // local date, not UTC
+  // Only my own demo pages may say "demo". On a real site a failed send has to say so.
+  const DEMO = location.protocol === 'file:' || /(^|\.)github\.io$|^localhost$|^127\.|claude/.test(location.hostname);
   const t = new Date(); t.setDate(t.getDate() + 1);
-  day.min = t.toISOString().slice(0, 10); if (!day.value) day.value = day.min;
+  day.min = ymd(t); if (!day.value) day.value = day.min;
   function update() {
     let total = 0; const items = [];
     form.querySelectorAll('.lines li').forEach(li => {
@@ -827,8 +839,8 @@ html:not(.editing) .ed-toast{top:auto;bottom:80px}
       if (!r.ok) throw new Error(r.status);
       say('Order sent! We will confirm by email or text.', 'ok'); form.reset(); form.querySelectorAll('output').forEach(o => o.value = 0); day.value = day.min; update();
     } catch (err) {
-      // Not on Netlify (a preview or demo): show what would happen.
-      say('Demo only: on the real site this order lands in the owner\'s inbox (and buzzes their phone with the alert add-on).', 'ok');
+      if (DEMO) say('Demo only: on the real site this order lands in the owner\'s inbox (and buzzes their phone with the alert add-on).', 'ok');
+      else say('That didn’t go through, so we don’t have your order yet. Check your connection and try again.', 'err');
     }
     btn.disabled = false;
   });

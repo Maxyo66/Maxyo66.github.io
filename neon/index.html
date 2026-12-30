@@ -6,6 +6,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <title>Neon Moth Barber &amp; Tattoo</title>
 <meta name="description" content="Cuts, fades, hot towel shaves and tattoos, open late. Walk-ins welcome, flash Fridays, book a chair online.">
+<meta data-editor property="og:title" content="Neon Moth Barber &amp; Tattoo">
+<meta data-editor property="og:description" content="Cuts, fades, hot towel shaves and tattoos, open late. Walk-ins welcome, flash Fridays, book a chair online.">
+<meta data-editor property="og:type" content="website">
+<meta data-editor property="og:url" content="https://maxyo66.github.io/neon/">
+<meta data-editor property="og:image" content="https://maxyo66.github.io/neon/cover.jpg">
+<meta data-editor property="og:image:width" content="1200">
+<meta data-editor property="og:image:height" content="630">
+<meta data-editor property="og:image:alt" content="A barber and tattoo shop site under a pink neon sign">
+<meta data-editor name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#120e13">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -789,7 +798,10 @@ html:not(.editing) .ed-toast{top:auto;bottom:80px}
   const form = document.querySelector('[data-book-form]'); if (!form) return;
   const svc = form.querySelector('[data-service]'), est = form.querySelector('[data-runtime="est"]'), estLabel = form.querySelector('[data-runtime="est-label"]');
   const status = form.querySelector('[data-book-status]'), day = form.querySelector('[name="day"]');
-  const t = new Date(); day.min = t.toISOString().slice(0, 10); if (!day.value) day.value = day.min;
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); // local date, not UTC
+  // Only my own demo pages may say "demo". On a real site a failed send has to say so.
+  const DEMO = location.protocol === 'file:' || /(^|\.)github\.io$|^localhost$|^127\.|claude/.test(location.hostname);
+  const t = new Date(); day.min = ymd(t); if (!day.value) day.value = day.min;
   function update() {
     const o = svc.selectedOptions[0], tattoo = o.hasAttribute('data-tattoo'), price = +o.dataset.price;
     form.querySelectorAll('[data-tattoo-only]').forEach(f => { f.hidden = !tattoo; });
@@ -807,8 +819,8 @@ html:not(.editing) .ed-toast{top:auto;bottom:80px}
       if (!r.ok) throw new Error(r.status);
       say('Request sent! We’ll text you to confirm your time.', 'ok'); form.reset(); day.value = day.min; update();
     } catch (err) {
-      // Not on Netlify (a preview or demo): show what would happen.
-      say('Demo only: on the real site this request lands in the shop’s inbox (and buzzes their phone with the alert add-on).', 'ok');
+      if (DEMO) say('Demo only: on the real site this request lands in the shop’s inbox (and buzzes their phone with the alert add-on).', 'ok');
+      else say('That didn’t go through, so we don’t have your request yet. Check your connection and try again.', 'err');
     }
     btn.disabled = false;
   });
