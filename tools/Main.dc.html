@@ -114,6 +114,14 @@ main.text-off { opacity: 0; filter: blur(6px); transform: translateY(10px) } mai
 html.ui-ghost .hdr, html.ui-ghost .lure, html.ui-ghost .resurface, html.ui-ghost .gauge, html.ui-ghost .surf-ctl { opacity: 0; transition: opacity 1.4s ease }
 html.ui-ghost .resurface { animation: none }
 html.ui-ghost .hdr { box-shadow: none }
+/* Normal browsing (text showing): the buttons rest too, but the ways out of a place only
+   dim. The Surface bubble keeps its rising bubbles, and Dive back stays readable. */
+html.ui-soft .resurface { opacity: 0.6; transition: opacity 1.4s ease }
+html.ui-soft .rs-tag { opacity: 0; transform: translate(8px, -50%); transition: opacity 1.4s ease, transform 1.4s ease }
+html.ui-soft .surf-lbl, html.ui-soft .for-back, html.ui-soft .for-look, html.ui-soft .surf-season { opacity: 0; transition: opacity 1.4s ease }
+html.ui-soft .peek-zone { opacity: 0.6; transition: opacity 1.4s ease }
+html.ui-soft .hdr, html.ui-soft .lure, html.ui-soft .gauge, html.ui-soft .surf-ctl { opacity: 0; transition: opacity 1.4s ease }
+html.ui-soft.ui-depth .gauge { opacity: 1; transition: opacity 0.45s ease }
 .surf-lbl, .for-back, .for-look, .surf-season, .peek-zone { transition: opacity 0.6s ease; animation: ui-in 0.6s ease backwards }
 @keyframes ui-in { from { opacity: 0 } }
 .surface.ui-off .surf-lbl, .surface.ui-off .for-back, .surface.ui-off .for-look, .surface.ui-off .surf-season, .surface.ui-off .peek-zone, .surface.ui-off .sky-toast { opacity: 0 !important; pointer-events: none !important }
@@ -3763,14 +3771,29 @@ void main() {
   palKey() { return this.state.pal || this.props.palette || 'abyss'; }
   modeKey() { return this.state.mode || this.props.mode || 'dither'; }
 
-  // While the text is hidden, every button and menu slowly fades away after a couple of
-  // idle seconds so the whole scene is visible (and fish are easy to tap on a phone).
-  wakeUi() { this.uiPoke = performance.now(); if (this.uiGhost) this.ghostTick(this.uiPoke); }
+  // Every floating button and menu slowly fades away after a few idle seconds, so the whole
+  // scene is visible and fish are easy to tap on a phone. With the text hidden ('ghost')
+  // everything goes. With the text showing ('soft') the ways out only dim.
+  UI_BITS = '.hdr,.lure,.resurface,.gauge,.surf-ctl,.for-back,.for-look,.surf-season,.peek-zone';
+  wakeUi() { const now = performance.now(); this.uiPoke = this.uiRest === undefined ? Math.max(this.uiPoke || 0, now) : now; if (this.uiRest) this.ghostTick(now); }
+  // A button the mouse is resting on, or that the keyboard is on, never fades.
+  uiHeld() {
+    const at = document.activeElement;
+    if (at && at.closest && at.closest(this.UI_BITS) && at.matches(':focus-visible')) return true;
+    return !this.coarse && !this.state.textOff && !this.state.surfTextOff && [...document.querySelectorAll(this.UI_BITS)].some((el) => el.matches(':hover'));
+  }
   ghostTick(now) {
     const S = this.state, hidden = S.surface ? S.surfTextOff : S.textOff;
-    const want = !!hidden && !S.logOpen && !S.moreOpen && now - (this.uiPoke || 0) > 2600;
-    if (want === !!this.uiGhost) return;
-    this.uiGhost = want; document.documentElement.classList.toggle('ui-ghost', want);
+    // Arriving somewhere new shows its buttons first, so nobody misses the way back.
+    const at = (S.surface || '') + (S.scene || '');
+    if (at !== this.uiAt) { this.uiAt = at; if (!hidden) this.wakeUi(); }
+    const busy = S.logOpen || S.moreOpen || S.dz || now - (this.uiPoke || 0) <= (hidden ? 2600 : 3500);
+    let want = busy ? '' : hidden ? 'ghost' : 'soft';
+    if (want === (this.uiRest || '')) return;
+    if (want && this.uiHeld()) { this.uiPoke = now; want = ''; if (!this.uiRest) return; }
+    this.uiRest = want;
+    const R = document.documentElement.classList;
+    R.toggle('ui-ghost', want === 'ghost'); R.toggle('ui-soft', want === 'soft');
   }
   componentDidMount() {
     this.loadGithub();
@@ -3807,17 +3830,23 @@ void main() {
     window.addEventListener('pointermove', this.onMove, { passive: true });
     window.addEventListener('pointerleave', this.onLeave);
     window.addEventListener('click', this.onClick);
-    // Faded-out buttons: hovering them (mouse) or a first tap on them (touch) brings them back
-    // instead of pressing an invisible button; taps on the open water never wake them.
-    const CHROME = '.hdr,.lure,.resurface,.gauge,.surf-ctl';
+    // Faded-out buttons: hovering them (mouse), a first tap on them (touch) or the Tab key brings
+    // them back. A tap never presses a button you can't see, and taps on the open water never
+    // wake them.
+    const CHROME = this.UI_BITS;
+    this.uiPoke = performance.now() + 5000; // a longer first look when the page opens
     this.onChromeDown = (e) => {
+      this.swallowTap = false;
       const hit = e.target && e.target.closest && e.target.closest(CHROME);
       if (!hit) return;
-      if (document.documentElement.classList.contains('ui-ghost') && e.pointerType !== 'mouse') { this.swallowTap = true; clearTimeout(this.swallowT); this.swallowT = setTimeout(() => { this.swallowTap = false; }, 700); e.preventDefault(); }
+      if (this.uiRest && e.pointerType !== 'mouse' && +getComputedStyle(hit).opacity < 0.35) { this.swallowTap = true; clearTimeout(this.swallowT); this.swallowT = setTimeout(() => { this.swallowTap = false; }, 700); e.preventDefault(); }
       this.wakeUi();
     };
     this.onChromeClick = (e) => { if (this.swallowTap) { this.swallowTap = false; e.preventDefault(); e.stopPropagation(); } };
     this.onChromeOver = (e) => { if (e.pointerType === 'mouse' && e.target && e.target.closest && e.target.closest(CHROME)) this.wakeUi(); };
+    this.onUiKey = (e) => { if (e.type === 'focusin' ? e.target.closest && e.target.closest(CHROME) && e.target.matches(':focus-visible') : e.key === 'Tab') this.wakeUi(); };
+    window.addEventListener('keydown', this.onUiKey, true);
+    window.addEventListener('focusin', this.onUiKey);
     window.addEventListener('pointerdown', this.onChromeDown, true);
     window.addEventListener('click', this.onChromeClick, true);
     window.addEventListener('pointerover', this.onChromeOver, true);
@@ -3835,6 +3864,12 @@ void main() {
         R.toggle('scroll-down', dy > 0);
         R.toggle('near-end', y + window.innerHeight > document.documentElement.scrollHeight - 160);
         this.lastSY = y;
+        // Heading back up, or reaching the bottom, is when people look for the buttons.
+        // The depth gauge shows itself whenever you're moving.
+        const end = R.contains('near-end');
+        if (!this.state.textOff && (dy < 0 || (end && !this.wasEnd))) this.wakeUi();
+        this.wasEnd = end;
+        R.add('ui-depth'); clearTimeout(this.depthT); this.depthT = setTimeout(() => R.remove('ui-depth'), 1600);
       }
       const tg = this.state.tag; if (!tg) return;
       if (Math.abs(y - tg.sy) > 12) this.dismissTag();
@@ -3881,6 +3916,7 @@ void main() {
     window.removeEventListener('pointermove', this.onMove);
     window.removeEventListener('pointerdown', this.onChromeDown, true); window.removeEventListener('click', this.onChromeClick, true); window.removeEventListener('pointerover', this.onChromeOver, true);
     window.removeEventListener('pointerleave', this.onLeave);
+    window.removeEventListener('keydown', this.onUiKey, true); window.removeEventListener('focusin', this.onUiKey); clearTimeout(this.depthT);
     window.removeEventListener('click', this.onClick);
     window.removeEventListener('scroll', this.onScroll);
   }
