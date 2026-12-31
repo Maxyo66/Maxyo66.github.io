@@ -117,6 +117,11 @@ ${analytics}
 </head>
 <body>
 <div id="app"></div>
+<noscript><div style="max-width:560px;margin:15vh auto;padding:0 24px;color:#d9f1ee;font:18px/1.6 system-ui,sans-serif">
+<h1>Maxyo66</h1>
+<p>Hey, I’m Max, a game developer from Florida. This page is a live ocean, so it needs JavaScript to run. These links work without it:</p>
+<p><a style="color:#8fd6cf" href="https://maxyo66.itch.io/abyssal">Abyssal on itch.io</a><br><a style="color:#8fd6cf" href="/hire/">Websites I build</a><br><a style="color:#8fd6cf" href="mailto:abyssalsharksgame@gmail.com">abyssalsharksgame@gmail.com</a></p>
+</div><style>body{background:#061a20}</style></noscript>
 <script>window.__STANDALONE__ = true;</script>
 <script>${preact}</script>
 <script>${runtime}</script>

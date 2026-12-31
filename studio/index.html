@@ -6,6 +6,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Halden Wren Architects</title>
 <meta name="description" content="A four-person architecture studio in Millbrook. New houses, additions and small public buildings, designed around the light on your lot.">
+<!-- Link preview for the demo page: change these for a client -->
+<meta property="og:title" content="Halden Wren Architects">
+<meta property="og:description" content="A four-person architecture studio in Millbrook. New houses, additions and small public buildings, designed around the light on your lot.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://maxyo66.github.io/studio/">
+<meta property="og:image" content="https://maxyo66.github.io/studio/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An architecture studio site with a line-drawn house">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -860,6 +870,14 @@ form.addEventListener('submit',async e=>{
   btn.disabled=true; status.textContent='Sending';
   let sent=false;
   try{ const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()}); sent=r.ok&&/netlify/i.test(r.headers.get('server')||''); }catch(err){}
+  // Only the demo pages may say "demo". On a real site a failed send has to say so, and the answers stay put.
+  const demo=location.protocol==='file:'||/(^|\.)github\.io$|^localhost$|^127\.|claude/.test(location.hostname);
+  if(!sent&&!demo){
+    $$('.msg',form).forEach(m=>m.remove()); status.textContent='Not sent'; status.classList.remove('ok');
+    const m=document.createElement('p'); m.className='msg'; m.setAttribute('role','alert');
+    m.textContent='That didn’t go through, so we don’t have your request yet. Check your connection and try again.';
+    form.append(m); btn.disabled=false; return;
+  }
   sig.classList.remove('on'); void sig.offsetWidth; sig.classList.add('on'); scratch(1.3,.14);
   status.textContent=sent?'Received':'Received (demo)'; status.classList.add('ok');
   const first=($('#f-name').value.trim().split(/\s+/)[0])||'there';

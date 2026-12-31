@@ -6,6 +6,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <title>The Purrloined Page</title>
 <meta name="description" content="A bookstore and cat cafe. Coffee, secondhand books, and twelve adoptable cats.">
+<meta data-editor property="og:title" content="The Purrloined Page">
+<meta data-editor property="og:description" content="A bookstore and cat cafe. Coffee, secondhand books, and twelve adoptable cats.">
+<meta data-editor property="og:type" content="website">
+<meta data-editor property="og:url" content="https://maxyo66.github.io/base/">
+<meta data-editor property="og:image" content="https://maxyo66.github.io/base/cover.jpg">
+<meta data-editor property="og:image:width" content="1200">
+<meta data-editor property="og:image:height" content="630">
+<meta data-editor property="og:image:alt" content="A bookstore cat cafe site with pixel cats walking along the panels">
+<meta data-editor name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f4ead9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1215,7 +1224,8 @@ html:not(.editing) .ed-toast{top:auto;bottom:80px}
     settle(b.id);
   });
 
-  if (!store.get(TIP)) setTimeout(() => toast('This page is a template. Press Edit layout (or E) to rearrange it.', 5000), 900);
+  // Skipped on phones, where it covered the page's main button.
+  if (!store.get(TIP) && innerWidth >= 720) setTimeout(() => toast('This page is a template. Press Edit layout (or E) to rearrange it.', 5000), 900);
 })();
 </script>
 </body>

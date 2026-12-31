@@ -58,6 +58,7 @@ label.f small,.group small{font-weight:400;color:var(--dim);font-size:13px}
 .req{color:var(--accent)}
 input[type=text],input[type=email],input[type=tel],input[type=url],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
 textarea{resize:vertical;min-height:84px}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--accent);border-width:2px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hi);box-shadow:0 0 0 3px color-mix(in srgb,var(--hi) 22%,transparent)}
 .group{display:grid;gap:8px}
 .group>span{font-weight:600;font-size:15px}
@@ -80,6 +81,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hi);box-
 .btn:disabled{opacity:.6;cursor:wait}
 .saved{font-family:var(--mono);font-size:12px;color:var(--dim)}
 .status{flex-basis:100%;margin:0;font-size:15px}
+.keep{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.keep .saved{flex-basis:100%;margin:0;min-height:1.5em}
+.mini{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer}
+.thanks .keep{justify-content:center;margin-top:24px}
 .status.err{color:var(--accent);font-weight:600}
 .thanks{text-align:center;padding:30px 0 10px}
 .thanks h2{font-family:var(--display);font-weight:800;font-size:40px;margin:0 0 10px}
@@ -261,6 +266,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hi);box-
         <li>We have a short chat to fill in any gaps.</li>
         <li>You pay the 50% deposit, and I start on your first version.</li>
       </ol>
+      <p>If you don’t hear from me in 2 days, write to <a href="mailto:abyssalsharksgame@gmail.com?subject=Website%20build">abyssalsharksgame@gmail.com</a>. The form may have missed me.</p>
+      <div data-keep></div>
       <p class="hand">Talk soon! — Max</p>
     </div>
   </form>
@@ -300,28 +307,34 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hi);box-
   }
 
   // ---- Draft saved on this device only ----
-  function collect() {
+  function collect(sending) {
     const data = {};
     for (const el of form.elements) {
       if (!el.name || el.name === '_honey') continue;
+      if (sending && el.closest('[hidden]')) continue; // an answer to a question that no longer applies
       if (el.type === 'checkbox') { if (el.checked) (data[el.name] = data[el.name] || []).push(el.value); }
       else if (el.type === 'radio') { if (el.checked) data[el.name] = el.value; }
       else if (el.value.trim()) data[el.name] = el.value.trim();
     }
     return data;
   }
-  let saveT;
-  function save() {
-    clearTimeout(saveT);
-    saveT = setTimeout(() => {
-      try { localStorage.setItem(KEY, JSON.stringify(collect())); saved.textContent = 'Draft saved on this device'; } catch (e) {}
-    }, 400);
+  let saveT = 0;
+  function saveNow() {
+    clearTimeout(saveT); saveT = 0;
+    try { localStorage.setItem(KEY, JSON.stringify(collect())); saved.textContent = 'Draft saved on this device'; } catch (e) {}
   }
+  function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 400); }
+  // Closing the tab or switching apps right after typing keeps the last words too.
+  addEventListener('pagehide', () => { if (saveT) saveNow(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && saveT) saveNow(); });
   function restore() {
     let d; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
     if (!d) return;
     for (const el of form.elements) {
-      if (!el.name || !(el.name in d)) continue;
+      if (!el.name || el.name === '_honey') continue;
+      // A box you unticked isn't in the draft, so clear it instead of keeping the default.
+      if (el.type === 'checkbox' && !(el.name in d)) { el.checked = false; continue; }
+      if (!(el.name in d)) continue;
       const v = d[el.name];
       if (el.type === 'checkbox') el.checked = [].concat(v).includes(el.value);
       else if (el.type === 'radio') el.checked = v === el.value;
@@ -331,33 +344,63 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hi);box-
   }
 
   restore(); sections(); domain(); progress();
-  form.addEventListener('input', () => { progress(); save(); });
+  form.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid') === 'true') e.target.removeAttribute('aria-invalid'); progress(); save(); });
   form.addEventListener('change', () => { sections(); domain(); progress(); save(); });
 
   // ---- Send through FormSubmit to Max's inbox; fall back to an email if that fails ----
   function say(msg, cls) { status.textContent = msg; status.className = 'status ' + (cls || ''); }
   function asText(data) { return Object.entries(data).map(([k, v]) => k + ': ' + [].concat(v).join(', ')).join('\n'); }
+  // ---- A copy the client can keep or send themselves, whatever happens to the form ----
+  function keepCopy(data, failed) {
+    const text = asText(data), box = document.createElement('div'); box.className = 'keep';
+    const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'mini'; copy.textContent = 'Copy my answers';
+    const area = document.createElement('textarea'); area.readOnly = true; area.rows = 8; area.value = text; area.hidden = true; area.setAttribute('aria-label', 'Your answers');
+    const note = document.createElement('p'); note.className = 'saved'; note.setAttribute('role', 'status');
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(text); note.textContent = 'Copied.' + (failed ? ' Paste it into an email to abyssalsharksgame@gmail.com.' : ''); }
+      catch (e) { area.hidden = false; area.focus(); area.select(); note.textContent = 'Select the text and copy it from here.'; }
+    });
+    box.append(copy);
+    if (failed) {
+      // Some email apps cut off long drafts, so a long one asks for a paste instead.
+      const to = 'mailto:abyssalsharksgame@gmail.com?subject=' + encodeURIComponent('New site intake: ' + data.Business) + '&body=', full = to + encodeURIComponent(text), long = full.length > 1900;
+      const a = document.createElement('a'); a.className = 'mini'; a.textContent = 'Email them to me';
+      a.href = long ? to + encodeURIComponent('Paste your answers here:\n\n') : full;
+      if (long) a.addEventListener('click', () => copy.click());
+      box.append(a);
+    }
+    box.append(note, area);
+    return box;
+  }
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const need = [...form.querySelectorAll('[required]')].find(f => !f.value.trim() || (f.type === 'email' && !/^\S+@\S+\.\S+$/.test(f.value)));
-    if (need) { say('Just need your name, business, a working email and a line about what you do.', 'err'); need.focus(); return; }
+    const ASK = { Name: 'your name', Business: 'your business name', email: 'your email', 'What we do': 'a line about what you do' };
+    const empty = [], req = [...form.querySelectorAll('[required]')];
+    const badMail = f => f.type === 'email' && f.value.trim() && !/^\S+@\S+\.\S+$/.test(f.value.trim());
+    const need = req.filter(f => { const no = !f.value.trim(); if (no) empty.push(ASK[f.name]); const bad = no || badMail(f); f.setAttribute('aria-invalid', bad); return bad; });
+    if (need.length) {
+      const list = empty.length > 1 ? empty.slice(0, -1).join(', ') + ' and ' + empty[empty.length - 1] : empty[0];
+      say((list ? 'I still need ' + list + '.' : '') + (need.some(badMail) ? (list ? ' ' : '') + 'That email address looks off. Can you check it?' : ''), 'err');
+      need[0].focus(); return;
+    }
     if (form.querySelector('[name="_honey"]').value) { done(); return; }
-    const data = collect(), btn = form.querySelector('[type=submit]');
+    if (saveT) saveNow();
+    const data = collect(true), btn = form.querySelector('[type=submit]');
     const body = { _subject: 'New site intake: ' + data.Business, _template: 'table', _captcha: 'false', _replyto: data.email };
     for (const [k, v] of Object.entries(data)) body[k] = [].concat(v).join(', ');
-    btn.disabled = true; say('Sending…');
+    if (btn.disabled) return;
+    btn.disabled = true; say('Sending…'); form.querySelectorAll('.send .keep').forEach(k => k.remove());
     try {
       const r = await fetch('https://formsubmit.co/ajax/abyssalsharksgame@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok || String(j.success) === 'false') throw new Error('not sent');
+      // An inactive form can answer without delivering anything, so only a plain yes counts.
+      if (!r.ok || String(j.success) !== 'true' || /activat/i.test(j.message || '')) throw new Error('not sent');
       try { localStorage.removeItem(KEY); } catch (err) {}
+      form.querySelector('[data-keep]').replaceChildren(keepCopy(data, false));
       done();
     } catch (err) {
-      const href = 'mailto:abyssalsharksgame@gmail.com?subject=' + encodeURIComponent(body._subject) + '&body=' + encodeURIComponent(asText(data));
-      status.innerHTML = '';
-      status.className = 'status err';
-      status.append('That didn’t go through. Your answers are still saved here. ');
-      const a = document.createElement('a'); a.href = href; a.textContent = 'Send them by email instead'; status.append(a, '.');
+      say('That didn’t go through. Your answers are still saved on this device, and you can send them to me yourself:', 'err');
+      status.after(keepCopy(data, true));
     }
     btn.disabled = false;
   });

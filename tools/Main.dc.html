@@ -331,7 +331,7 @@ html.ui-ghost .resurface::after, html.ui-ghost .rs-trail { display: none }
 </sc-if>
 <sc-if value="{{dzOn}}" hint-placeholder-val="{{false}}">
 <div class="dz-back {{dzLeave}}" onClick="{{closeDz}}" aria-hidden="true" style="position: fixed; inset: 0; z-index: 8; background: rgba(0,0,0,0.45)"></div>
-<aside class="dz {{dzLeave}}" role="dialog" aria-modal="true" aria-label="{{dz.title}} dossier" style="position: fixed; top: 0; right: 0; bottom: 0; z-index: 9; width: min(580px, 94vw); overflow-y: auto; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; gap: 18px; background: {{dz.bg}}; color: {{dz.ink}}; border-left: 2px solid {{dz.accent}}; box-shadow: -20px 0 50px rgba(0,0,0,0.45); font-family: 'Bricolage Grotesque', system-ui, sans-serif">
+<aside class="dz {{dzLeave}}" ref="{{dzRef}}" tabindex="-1" role="dialog" aria-modal="true" aria-label="{{dz.title}} dossier" style="position: fixed; top: 0; right: 0; bottom: 0; z-index: 9; width: min(580px, 94vw); overflow-y: auto; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; gap: 18px; background: {{dz.bg}}; color: {{dz.ink}}; border-left: 2px solid {{dz.accent}}; box-shadow: -20px 0 50px rgba(0,0,0,0.45); font-family: 'Bricolage Grotesque', system-ui, sans-serif">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase"><span style="color: {{dz.dim}}">Dossier · Specimen No. {{dz.no}}</span><button onClick="{{closeDz}}" style="min-height: 40px; padding: 0 14px; font: inherit; border: 1px solid {{dz.accent}}; background: transparent; color: {{dz.accent}}; cursor: pointer">Close ✕</button></div>
 <h2 style="margin: 0; font-family: {{dz.font}}; font-size: 44px; line-height: 1.05; font-weight: {{dz.weight}}; color: {{dz.accent}}">{{dz.title}}</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase"><span style="padding: 6px 10px; background: {{dz.accent}}; color: {{dz.bg}}; font-weight: 700">{{dz.status}}</span><span style="padding: 6px 10px; border: 1px solid {{dz.line}}; color: {{dz.dim}}">{{dz.kind}}</span></div>
@@ -648,7 +648,7 @@ html.ui-ghost .resurface::after, html.ui-ghost .rs-trail { display: none }
 <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase"><span style="color: var(--dim)">Ex. 05 · Templates</span><span style="color: var(--accent)">Live</span></div>
 <h4 style="margin: 0; font-family: 'Archivo Black', 'Arial Black', Impact, sans-serif; font-size: 26px; font-weight: 900; letter-spacing: -0.01em; text-transform: uppercase">Site Templates</h4>
 <p style="margin: 0; font-size: 15px; line-height: 1.5">Starting points for local businesses, each with its own personality. A bookstore cat cafe where pixel cats wander the page, a bakery with a brick oven and a live next-batch timer, a barber and tattoo shop under a flickering neon sign, and an architecture studio whose drawings draw themselves. Press E on the three shops to drag the sections around.</p>
-<p style="margin: auto 0 0; padding-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--dim)">Each one has its own booking or order form.</p>
+<p style="margin: auto 0 0; padding-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--dim)">The bakery, the barber shop and the studio each have their own order or booking form.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px"><a href="/base/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--hi); color: var(--hi)">Cat cafe ↗</a><a href="/bakery/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--hi); color: var(--hi)">Bakery ↗</a><a href="/neon/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--hi); color: var(--hi)">Barber &amp; tattoo ↗</a><a href="/studio/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--hi); color: var(--hi)">Architecture studio ↗</a><a href="#hire" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--line); color: var(--ink)">Get one like this</a></div>
 </div>
 </article>
@@ -666,7 +666,7 @@ html.ui-ghost .resurface::after, html.ui-ghost .rs-trail { display: none }
 <ul style="margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45">
 <li>One page, designed and built for you</li>
 <li>One round of edits after you see it</li>
-<li>Free hosting set up, plus your own domain if you have one</li>
+<li>Free hosting and your own web address, set up for you (the address is about $12 a year)</li>
 <li>Looks right on phones</li>
 </ul>
 </div>
@@ -722,7 +722,7 @@ html.ui-ghost .resurface::after, html.ui-ghost .rs-trail { display: none }
 <label for="su-email" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim)">Your email</label>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
 <input id="su-hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0">
-<input id="su-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" value="{{suEmail}}" onChange="{{onSuEmail}}" style="flex: 1 1 260px; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 15px">
+<input id="su-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" value="{{suEmail}}" onChange="{{onSuEmail}}" onKeyDown="{{onSuKey}}" style="flex: 1 1 260px; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 15px">
 <sc-if value="{{suPostReady}}" hint-placeholder-val="{{false}}">
 <button type="button" onClick="{{onSuPost}}" style="min-height: 48px; padding: 0 22px; border: 0; background: var(--hi); color: var(--bg); font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer">{{suPostLabel}}</button>
 </sc-if>
@@ -733,7 +733,7 @@ html.ui-ghost .resurface::after, html.ui-ghost .rs-trail { display: none }
 <button type="button" disabled aria-disabled="true" style="min-height: 48px; padding: 0 22px; border: 1px solid var(--line); background: transparent; color: var(--dim); font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; cursor: not-allowed">Sign me up</button>
 </sc-if>
 </div>
-<p style="margin: 0; font-size: 13px; color: var(--dim)">{{suHint}}</p>
+<p role="status" style="margin: 0; font-size: 13px; color: var(--dim)">{{suHint}}</p>
 </sc-if>
 <sc-if value="{{suSent}}" hint-placeholder-val="{{false}}">
 <p role="status" style="margin: 0; font-size: 22px; font-weight: 800; color: var(--hi)">{{suThanks}}</p>
@@ -743,6 +743,7 @@ html.ui-ghost .resurface::after, html.ui-ghost .rs-trail { display: none }
 </sc-if>
 </sc-if>
 </div>
+<p style="margin: 0; font-size: 14px; color: var(--dim)">Something broken? <a href="mailto:abyssalsharksgame@gmail.com?subject=Site%20bug&amp;body=What%20I%20was%20doing%3A%20%0AWhat%20happened%3A%20%0AMy%20phone%20or%20computer%2C%20and%20browser%3A%20" style="display: inline-block; padding: 6px 0; color: var(--hi)">Tell me what happened</a>.</p>
 <a href="#surface" class="surface-end"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17V5M5.5 10.5L11 5l5.5 5.5"></path></svg>Swim back to the surface</a>
 <p style="margin: 40px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim)">Max depth logged: 10,935 m · Challenger Deep · © 2026 Maxyo66</p>
 </section>
@@ -3655,7 +3656,7 @@ void main() {
     fetch('https://formsubmit.co/ajax/abyssalsharksgame@gmail.com', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ _subject: 'Playtest sign-up: ' + chosen.join(', '), _template: 'table', _captcha: 'false', email, 'Wants to try': chosen.join(', '), 'Signed up from': 'maxyo66 portfolio' })
-    }).then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok && String(j.success) !== 'false' })))
+    }).then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok && String(j.success) === 'true' && !/activat/i.test(j.message || '') })))
       .then(({ ok }) => this.setState(ok ? { suSending: false, suSent: true } : { suSending: false, suError: true }))
       .catch(() => this.setState({ suSending: false, suError: true }));
   }
@@ -3728,7 +3729,7 @@ void main() {
       bg: '#1e1029', ink: '#f2e7d6', dim: '#c3ad9a', accent: '#f0c060', line: 'rgba(240,192,96,0.3)', media: '/_blob/32e7937d590686c420c9f679694e212c', type: 'img',
       shots: [['img', '/_blob/9d01ef7498a0f80ec912194a09e19116', 'Goku vs Frieza'], ['img', '/_blob/895503bc4856e7d0836cc4577c25b2bb', 'Urahara’s Shop'], ['img', '/_blob/601872bef792772a7c5eafd022a063aa', 'Picking where to go next'], ['img', '/_blob/876d930eeaecc3387bd9f4ed639ab847', 'The collection'], ['img', '/_blob/32e7937d590686c420c9f679694e212c', 'Picking your hero']],
       about: 'A bazaar between worlds where the strongest anime heroes go shopping for power. Pick your fighter, buy gear, set it up on a board that fights on its own, and pop your hero’s Ultimate when things get close.',
-      log: ['20 heroes, each with several build paths that actually work.', 'Every hero has their own attack animations. No reskins.', 'Friends are playtesting, and their latest boards show up as your rivals.', 'Balance is tuned from live run stats.'],
+      log: ['21 heroes, each with several build paths that actually work.', 'Every hero has their own attack animations. No reskins.', 'Friends are playtesting, and their latest boards show up as your rivals.', 'Balance is tuned from live run stats.'],
       tags: ['Browser game', 'Autobattler', 'Live playtests', 'Claude + ChatGPT'], links: [] },
     dueltaka: { no: '004', title: 'DuelTaka', status: 'Paused', kind: 'Idle monster collector', font: "'Marcellus SC', Georgia, serif", weight: 400,
       bg: '#10142a', ink: '#ece4cf', dim: '#b2ab98', accent: '#d9b25c', line: 'rgba(217,178,92,0.32)', media: '/_blob/4896dd280a8b7ad10a814d0482e6193b', type: 'img',
@@ -3747,12 +3748,22 @@ void main() {
       log: ['Compare milk, bread and cheese by price per ounce, with filters for store, brand, size and sort.', 'Walmart and Target prices come from the store nearest your zip code, about 77 real prices per weekly refresh, cached so the API bill stays tiny.', 'Snap a shelf tag and Claude vision reads the price, size and unit price for you. Every price goes into a shared database.', 'Store brand vs name brand shows how much you save by switching for each item.', 'The grocery list works out the cheapest one-stop or two-stop trip and suggests store-brand swaps.', 'Price history charts, plus a shrinkflation watch that flags packages that got smaller while the price didn’t.', 'Scan a barcode to see what that item costs at each store and whether a same-size option is cheaper.', 'A “you saved” tracker adds up every trip, and price drop alerts flag items on your list that got cheaper.', 'Installs like an app on your phone, keeps the list working offline, and has an in-store mode for checking items off.', '18 merged pull requests and 51 unit tests so far.'],
       tags: ['Next.js', 'React', 'TypeScript', 'Tailwind', 'Neon Postgres', 'Claude vision', 'SerpApi', 'PWA', 'Vercel'], links: [['Try the live demo', 'https://unit-price-eight.vercel.app/demo']] }
   };
-  openDossier(key) { clearTimeout(this.dzT); this.setState({ dz: key, dzLeaving: false, dzShot: 0 }); this.sfx('blip'); }
+  openDossier(key) { clearTimeout(this.dzT); if (!this.state.dz) this.dzFrom = document.activeElement; this.setState({ dz: key, dzLeaving: false, dzShot: 0 }); this.sfx('blip'); }
   dzShots(d) { return d.shots || (d.type === 'none' ? [] : [[d.type, d.media, d.title, d.poster]]); }
   galStep(n) { const d = this.DOSSIERS[this.state.dz]; if (!d) return; const len = this.dzShots(d).length; if (len < 2) return; this.setState({ dzShot: ((this.state.dzShot || 0) + n + len) % len }); this.sfx('blip'); }
   galDown = (e) => { this.galX = e.clientX; };
   galUp = (e) => { if (this.galX == null) return; const dx = e.clientX - this.galX; this.galX = null; if (Math.abs(dx) > 40) this.galStep(dx < 0 ? 1 : -1); };
-  closeDossier = () => { if (!this.state.dz) return; this.setState({ dzLeaving: true }); this.dzT = setTimeout(() => this.setState({ dz: null, dzLeaving: false }), 350); };
+  closeDossier = () => { if (!this.state.dz) return; this.setState({ dzLeaving: true }); this.dzT = setTimeout(() => this.setState({ dz: null, dzLeaving: false }), 350); const f = this.dzFrom; this.dzFrom = null; if (f && f.isConnected && f !== document.body) f.focus({ preventScroll: true }); };
+  // Keyboard focus moves into the open dossier and stays there until it closes.
+  dzRef = (el) => { if (el && el !== this.dzEl) el.focus({ preventScroll: true }); this.dzEl = el; };
+  dzTab(e) {
+    const el = this.dzEl; if (!el) return;
+    const all = [...el.querySelectorAll('button, a[href]')].filter((b) => b.getClientRects().length), first = all[0], last = all[all.length - 1], at = document.activeElement;
+    if (!first) return;
+    if (!el.contains(at)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && (at === first || at === el)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+  }
   setCv = (el) => { this.cv = el; };
   setMarkEl = (el) => { this.markEl = el; };
   setCableEl = (el) => { this.cableEl = el; };
@@ -3850,7 +3861,7 @@ void main() {
     window.addEventListener('pointerdown', this.onChromeDown, true);
     window.addEventListener('click', this.onChromeClick, true);
     window.addEventListener('pointerover', this.onChromeOver, true);
-    this.onKey = (e) => { this.konamiKey(e.key || ''); if (!this.state.dz) return; if (e.key === 'ArrowRight') this.galStep(1); else if (e.key === 'ArrowLeft') this.galStep(-1); else if (e.key === 'Escape') this.closeDossier(); };
+    this.onKey = (e) => { this.konamiKey(e.key || ''); if (!this.state.dz) return; if (e.key === 'ArrowRight') this.galStep(1); else if (e.key === 'ArrowLeft') this.galStep(-1); else if (e.key === 'Escape') this.closeDossier(); else if (e.key === 'Tab') this.dzTab(e); };
     window.addEventListener('keydown', this.onKey);
     // The tag is pinned where you clicked, so it gets out of the way the moment
     // the page scrolls instead of sliding over the text.
@@ -5607,6 +5618,7 @@ void main() {
       suHint: this.state.suError ? 'That didn’t go through. Try again in a moment, or email abyssalsharksgame@gmail.com.' : suValid ? (post ? 'I’ll get your sign-up by email.' : 'Opens your email app with the request ready to send.') : !chosen.length ? 'Pick at least one thing to try.' : 'Enter a valid email address.',
       suThanks: post ? 'You’re on the list!' : 'Welcome aboard! Just hit send in your email app.', suThanksSub: post ? 'I’ll email you when there’s something new to try.' : '', suMailNote: !post,
       onSuPost: () => this.postSignup(em, chosen),
+      onSuKey: (e) => { if (e.key === 'Enter' && suValid && post) { e.preventDefault(); this.postSignup(em, chosen); } },
       suOpen: !this.state.suSent, suSent: this.state.suSent,
       onSuEmail: (e) => this.setState({ suEmail: e.target.value }),
       onSuSend: () => this.setState({ suSent: true }),
@@ -5621,7 +5633,7 @@ void main() {
       surfLblStyle: /ky/.test(this.state.scene || '') ? 'background: var(--panel); padding: 4px 8px; margin: -4px -8px' : '',
       surfLabel: /ky/.test(this.state.scene || '') ? 'The Storm Throne · above the clouds' : /orest/.test(this.state.scene || '') ? 'The forest road · inland' : 'The surface · 0 m', surfAria: /ky/.test(this.state.scene || '') ? 'The Storm Throne: a palace above the clouds, drawn in dithered black, white and gold' : /orest/.test(this.state.scene || '') ? 'The forest road: a moonlit drive through a wood painted in gouache brush strokes' : 'The surface: moonlit flower meadows',
       dzOpen: Object.fromEntries(Object.keys(this.DOSSIERS).map((k) => [k, () => this.openDossier(k)])),
-      dzOn: !!this.state.dz, dzLeave: this.state.dzLeaving ? 'leave' : '', closeDz: this.closeDossier,
+      dzRef: this.dzRef, dzOn: !!this.state.dz, dzLeave: this.state.dzLeaving ? 'leave' : '', closeDz: this.closeDossier,
       hdrRef: (el) => { this.hdrEl = el; }, hdrH: this.state.hdrH || 62, logTop: (this.state.hdrH || 62) + 10, logTopGap: (this.state.hdrH || 62) + 40, logPopTop: (this.state.hdrH || 62) + 230,
       toggleMore: () => { clearTimeout(this.moreT); if (!this.state.moreOpen) return this.setState({ moreOpen: true, moreLeave: false }); this.setState({ moreLeave: true }); this.moreT = setTimeout(() => this.setState({ moreOpen: false, moreLeave: false }), this.reduce ? 0 : 260); }, moreCls: this.state.moreOpen ? (this.state.moreLeave ? 'open leave' : 'open') : '', moreStr: this.state.moreOpen ? 'true' : 'false', moreLabel: this.state.moreOpen ? 'Close' : 'Options',
       toggleText: () => { this.wakeUi(); this.setState({ textOff: !this.state.textOff }); }, textLabel: this.state.textOff ? 'Show text' : 'Hide text', textHiddenStr: this.state.textOff ? 'true' : 'false', mainCls: this.state.textOff ? 'text-off' : '',
